@@ -68,15 +68,12 @@ class AppointmentBookingController extends Controller
                     ];
                 }
 
-                // Create new booking
-                // Rejected booking does not block a new booking
                 $booking = $appointment->bookings()->create([
                     'patient_id' => $patientId,
                     'status' => 'pending',
                     'reason' => $validated['reason'] ?? null,
                 ]);
 
-                // Update appointment status
                 $appointment->update([
                     'status' => 'booked'
                 ]);
@@ -87,7 +84,6 @@ class AppointmentBookingController extends Controller
                 ];
             }, 5);
 
-            // If slot already booked
             if ($result['conflict']) {
                 return response()->json([
                     'status' => 422,
@@ -133,11 +129,9 @@ class AppointmentBookingController extends Controller
 
         DB::transaction(function () use ($booking, $validated) {
 
-            // Update booking status
             $booking->status = $validated['status'];
             $booking->save();
 
-            // Update appointment status
             $booking->appointment->update([
                 'status' => 'available'
             ]);
@@ -187,7 +181,6 @@ class AppointmentBookingController extends Controller
             ->orderBy('time_slot')
             ->get();
 
-        // Group appointments by date
         $groupedAppointments = $appointments
             ->groupBy(function ($appointment) {
                 return $appointment->getRawOriginal('appointment_date');
@@ -200,10 +193,8 @@ class AppointmentBookingController extends Controller
 
                     'appointments' => $items->map(function ($item) {
 
-                        // Get active booking
                         $booking = $item->bookings->first();
 
-                        // Determine appointment status
                         if ($item->status === 'unavailable') {
                             $status = 'unavailable';
                         } elseif ($booking) {

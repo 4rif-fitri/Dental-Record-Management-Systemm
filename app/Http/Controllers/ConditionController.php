@@ -59,7 +59,7 @@ class ConditionController extends Controller
         $condition->update($validate);
 
         return ApiResponse::success(
-            "Condition successfully updated",
+            "Success",
             $condition
         )->toJsonResponse();
     }
@@ -71,7 +71,7 @@ class ConditionController extends Controller
         $condition->delete();
 
         return ApiResponse::success(
-            "Condition successfully deleted",
+            "Success",
             $condition
         )->toJsonResponse();
     }

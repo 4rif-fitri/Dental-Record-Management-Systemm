@@ -26,7 +26,6 @@ const MainLayout = ({ children }) => {
 
                 <Header setSidebarOpen={setSidebarOpen} />
 
-                {/* Main Content */}
                 <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-6">
                     {children}
                 </main>

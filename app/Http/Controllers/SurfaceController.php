@@ -11,13 +11,13 @@ class SurfaceController extends Controller
     public function getAllSurface(){
         $surfaces = Surface::all();
 
-        return ApiResponse::success(200, $surfaces)->toJsonResponse();
+        return ApiResponse::success("Success", $surfaces)->toJsonResponse();
     }
 
     public function getSurfaceById($id){
         $surface = Surface::where('id', $id)->first();
 
-        return ApiResponse::success(200, $surface)->toJsonResponse();
+        return ApiResponse::success("Success", $surface)->toJsonResponse();
     }
     public function createSurface(Request $request){
         $validated = $request->validate([
@@ -32,7 +32,7 @@ class SurfaceController extends Controller
         $surface->surface_code = $request->surface_code;
         $surface->save();
 
-        return ApiResponse::success(200, $surface)->toJsonResponse();
+        return ApiResponse::success("Success", $surface)->toJsonResponse();
     }
 
     public function updateSurface(Request $request, $id){
@@ -48,12 +48,12 @@ class SurfaceController extends Controller
         $surface->surface_code = $request->surface_code;
         $surface->save();
 
-        return ApiResponse::success(200, $surface)->toJsonResponse();
+        return ApiResponse::success("Success", $surface)->toJsonResponse();
     }
 
     public function deleteSurface($id){
         $response = Surface::destroy($id);
 
-        return ApiResponse::success(200,$response)->toJsonResponse();
+        return ApiResponse::success("Success",$response)->toJsonResponse();
     }
 }

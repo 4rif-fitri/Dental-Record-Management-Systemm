@@ -41,12 +41,10 @@ class AppointmentController extends Controller
             ->get()
             ->map(function ($appointment) {
 
-                // Only override when active booking exists
                 if ($appointment->active_bookings_count > 0) {
                     $appointment->status = 'booked';
                 }
 
-                // Otherwise preserve original database status
                 return $appointment;
             });
 

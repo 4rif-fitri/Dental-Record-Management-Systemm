@@ -69,7 +69,6 @@ class QueueController extends Controller
 
             $queue = DB::transaction(function () use ($validated) {
 
-                // Lock patient to prevent simultaneous duplicate registration
                 $patient = User::where('id', $validated['patient_id'])
                     ->where('role', 'patient')
                     ->lockForUpdate()
@@ -79,7 +78,6 @@ class QueueController extends Controller
                     throw new \Exception('Patient not found.');
                 }
 
-                // Check existing active queue for today
                 $existingQueue = Queue::where(
                     'patient_id',
                     $patient->id
@@ -97,7 +95,6 @@ class QueueController extends Controller
                     );
                 }
 
-                // Create queue
                 return Queue::create([
                     'patient_id' => $patient->id,
                     'status' => 'waiting',
@@ -127,53 +124,6 @@ class QueueController extends Controller
 
         return ApiResponse::success(200, $queue)->toJsonResponse();
     }
-
-
-//    public function createQueue(Request $request)
-//    {
-//        $validated = $request->validate([
-//            'patient_id' => 'required|exists:users,id',
-//        ]);
-//
-//        // Check patient
-//        $patient = User::where('id', $validated['patient_id'])
-//            ->where('role', 'patient')
-//            ->first();
-//
-//        if (!$patient) {
-//            return response()->json([
-//                'status' => 404,
-//                'message' => 'Patient not found.',
-//                'data' => null
-//            ], 404);
-//        }
-//
-//        // Check existing active queue
-//        $existingQueue = Queue::where('patient_id', $patient->id)
-//            ->whereIn('status', ['waiting', 'in_progress'])
-//            ->first();
-//
-//        if ($existingQueue) {
-//            return response()->json([
-//                'status' => 409,
-//                'message' => 'Patient already has an active queue.',
-//                'data' => $existingQueue
-//            ], 409);
-//        }
-//
-//        // Create queue
-//        $queue = new Queue();
-//
-//        $queue->patient_id = $patient->id;
-//        $queue->status = 'waiting';
-//
-//        $queue->save();
-//
-//        $queue->load('patient');
-//
-//        return ApiResponse::success(200, $queue)->toJsonResponse();
-//    }
-
 
     public function updateQueue(Request $request, $id){
         $validated = $request->validate([

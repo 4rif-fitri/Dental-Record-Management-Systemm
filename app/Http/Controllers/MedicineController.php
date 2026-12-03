@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 
 class MedicineController extends Controller
 {
-    // READ ALL
     public function getAllMedicine()
     {
         $medicines = Medicine::all();
@@ -19,7 +18,6 @@ class MedicineController extends Controller
         )->toJsonResponse();
     }
 
-    // READ BY ID
     public function getMedicineById($id)
     {
         $medicine = Medicine::findOrFail($id);
@@ -30,7 +28,6 @@ class MedicineController extends Controller
         )->toJsonResponse();
     }
 
-    // CREATE
     public function createMedicine(Request $request)
     {
         $validated = $request->validate([
@@ -46,7 +43,6 @@ class MedicineController extends Controller
         )->toJsonResponse();
     }
 
-    // UPDATE
     public function updateMedicine(Request $request, $id)
     {
         $validated = $request->validate([
@@ -64,7 +60,6 @@ class MedicineController extends Controller
         )->toJsonResponse();
     }
 
-    // DELETE
     public function deleteMedicine($id)
     {
         $medicine = Medicine::findOrFail($id);

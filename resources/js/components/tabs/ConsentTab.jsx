@@ -217,10 +217,6 @@ const ConsentTab = ({patientDetails, setPatientDetails, isSigned}) => {
 
     };
 
-    // =====================================
-    // Render
-    // =====================================
-
     return (
 
         <div className="w-full">

@@ -1,4 +1,5 @@
 import React from 'react'
+import PageTitle from "@/components/atom/PageTitle.jsx";
 
 
 const PenandaWarna = ({conditions}) => {
@@ -15,11 +16,14 @@ const PenandaWarna = ({conditions}) => {
     }
 
     return (
-        <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-4 mt-5">
-              {conditions.map((data, idx) =>
-                  <ColorCodeTooth key={idx} label={data.condition_name} className={data.color} />
-              )}
-        </div>
+        <>
+            <PageTitle title={"Tooth Condition"} />
+            <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-4 mt-5">
+                  {conditions.map((data, idx) =>
+                      <ColorCodeTooth key={idx} label={data.condition_name} className={data.color} />
+                  )}
+            </div>
+        </>
     );
 }
 

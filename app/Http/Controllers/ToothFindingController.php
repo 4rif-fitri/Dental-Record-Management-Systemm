@@ -151,10 +151,8 @@ class ToothFindingController extends Controller
 
             DB::transaction(function () use ($validate, $id) {
 
-                // Find existing tooth finding
                 $toothFinding = ToothFinding::findOrFail($id);
 
-                // Update main tooth finding
                 $toothFinding->update([
 
                     'condition_id' => $validate['condition_id'],
@@ -166,13 +164,11 @@ class ToothFindingController extends Controller
 
                 ]);
 
-                // Delete existing surfaces
                 ToothSurface::where(
                     'tooth_findings_id',
                     $toothFinding->id
                 )->delete();
 
-                // Insert updated surfaces and conditions
                 foreach ($validate['selectedSurfaceIds'] as $surface) {
 
                     ToothSurface::create([
@@ -190,7 +186,6 @@ class ToothFindingController extends Controller
 
             });
 
-            // Get updated finding
             $toothFinding = ToothFinding::with([
                 'tooth',
                 'condition',
