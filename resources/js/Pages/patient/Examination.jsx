@@ -11,13 +11,11 @@ import api from "@/lib/axios.js";
 import {route} from "ziggy-js";
 import {usePage} from "@inertiajs/react";
 
-
 const Examination = () => {
 
     const { auth } = usePage().props;
     const currentRole = auth?.user?.role;
     const id = auth?.user?.id;
-
 
     let linkTabs = [
         { text: "chart", label: "Dental Chart" },

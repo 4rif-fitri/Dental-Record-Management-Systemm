@@ -15,8 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('patient_id')->constrained('users')->onDelete('restrict');
             $table->foreignId('tooth_id')->constrained('tooth')->onDelete('restrict');
-            $table->foreignId('condition_id')->constrained('condition')->onDelete('restrict');
-            $table->foreignId('procedure_id')->constrained('procedure')->onDelete('restrict');
+            $table->foreignId('condition_id')->nullable()->constrained('condition')->onDelete('restrict');
+            $table->foreignId('procedure_id')->nullable()->constrained('procedure')->onDelete('restrict');
+            $table->foreignId('condition_after_id')->nullable()->constrained('condition')->onDelete('restrict');
             $table->string('finding_description', 255);
             $table->string('status', 100);
             $table->timestamps();

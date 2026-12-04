@@ -26,7 +26,7 @@ const Examination = () => {
             { text: "chart", label: "Dental Chart" },
             { text: "3d", label: "3D" },
             { text: "medicine", label: "Medicine" },
-            { text: "consent", label: "Patient Consent" },
+            // { text: "consent", label: "Patient Consent" },
         ];
 
     const [activeTab, setActiveTab] = useState(currentRole === "Dentist" ? "patient" : "chart");
@@ -241,6 +241,7 @@ const Examination = () => {
                         {activeTab === "patient" &&
                             <PatientDetails
                                 patientDetails={patientDetails}
+                                isSigned={isSigned}
                             />
                         }
 

@@ -3,12 +3,14 @@ import { useState } from "react";
 import Sidebar from "@/components/atom/Sidebar.jsx";
 import { Header } from "@/components/atom/Header.jsx";
 import { Footer } from "@/components/atom/Footer.jsx";
+import ConsentModal from "@/components/modal/ConsentModal.jsx";
 
 const MainLayout = ({ children }) => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <div className="relative flex  overflow-hidden bg-white text-gray-900">
+        <div className="relative flex overflow-hidden bg-white text-gray-900">
+            <ConsentModal />
 
             <Sidebar
                 sidebarOpen={sidebarOpen}
