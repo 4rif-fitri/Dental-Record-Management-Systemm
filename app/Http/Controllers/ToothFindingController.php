@@ -60,8 +60,6 @@ class ToothFindingController extends Controller
             $request->validate([
                 'patient_id' => 'required|exists:users,id',
                 'tooth_id' => 'required',
-                'condition_id' => 'required',
-                'procedure_id' => 'required',
                 'status' => 'required|string',
 
                 'selectedSurfaceIds' => 'required|array|min:1',

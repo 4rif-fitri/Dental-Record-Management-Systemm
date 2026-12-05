@@ -135,26 +135,22 @@ const DentalChart2DTab = ({ setShowToothProcedure, setCurrentTooth, toothFinding
 
     const renderNumber = (numbers) => {
         return numbers.map((number, index) => (
-            <span
-                key={`${number}-${index}`}
-                className={`flex justify-center items-end font-semibold`}
-            >
-            {number}
-        </span>
+            <span key={`${number}-${index}`} className={`flex justify-center items-end font-semibold`}>
+                {number}
+            </span>
         ));
     }
 
     const renderDualNumber = (upperNumbers, lowerNumbers) => {
         return upperNumbers.map((number, index) => (
             <span key={number} className="grid grid-rows-2 font-semibold">
-            <p className="flex justify-center items-start border-t-0 border-l-0 border-r-0 mb-7.5">
-                {number}
-            </p>
-
-            <p className="flex justify-center items-end">
-                {lowerNumbers[index]}
-            </p>
-        </span>
+                <p className="flex justify-center items-start border-t-0 border-l-0 border-r-0 mb-7.5">
+                    {number}
+                </p>
+                <p className="flex justify-center items-end">
+                    {lowerNumbers[index]}
+                </p>
+            </span>
         ));
     };
 

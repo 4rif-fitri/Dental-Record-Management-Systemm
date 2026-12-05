@@ -147,15 +147,6 @@ const ToothRecordModal = ({
                         </div>
                     </div>
 
-                    {/*<div className="border-2 border-gray-300 p-2">*/}
-                    {/*    <div className="relative flex justify-center items-center h-60 bg-gray-100">*/}
-                    {/*    </div>*/}
-                    {/*    <div className={"grid grid-cols-2 mt-2 gap-2"}>*/}
-                    {/*        <button className={"btn btn-outline"}>Surface</button>*/}
-                    {/*        <button className={"btn btn-outline"}>Cross Section</button>*/}
-                    {/*    </div>*/}
-                    {/*</div>*/}
-
                     <div className="border-2 border-gray-300 flex flex-col justify-center items-center p-5 min-h-60">
                         {currentTooth.number_of_surface === 5 ? (
                             <FiveSurfacee

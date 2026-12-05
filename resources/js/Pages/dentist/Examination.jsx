@@ -1,5 +1,8 @@
 import React, {useEffect, useState} from "react";
 import MainLayout from "../../layout/mainLayout";
+import {route} from "ziggy-js";
+import {usePage} from "@inertiajs/react";
+import api from "@/lib/axios.js";
 import PatientDetails from "@/components/tabs/PatientDetailsTab";
 import DentalChart2D from "@/components/tabs/DentalChart2DTab";
 import DentalChart3D from "@/components/tabs/DentalChart3D";
@@ -11,25 +14,24 @@ import TabsHeader from "@/components/molecules/Examination/TabsHeader.jsx";
 import UpdateToothProcedure from "@/components/modal/UpdateToothRecordModal.jsx";
 import MedicineTab from "@/components/tabs/MedicineTab.jsx";
 import PenandaWarna from "@/components/molecules/Examination/PenandaWarna.jsx";
-import api from "@/lib/axios.js";
-import {route} from "ziggy-js";
-import {usePage} from "@inertiajs/react";
 import LoadingPage from "@/components/atom/LoadingPage.jsx";
-import ConsentTab from "@/components/tabs/ConsentTab.jsx";
+import ToothConditionTab from "@/components/tabs/ToothConditionTab.jsx";
+import ToothRecordConditionModal from "@/components/modal/ToothRecordConditionModal.jsx";
 
 const Examination = () => {
+
     const { auth } = usePage().props;
     const currentRole = auth?.user?.role;
 
     let linkTabs = [
-            { text: "patient", label: "Patient Details" },
-            { text: "chart", label: "Dental Chart" },
-            { text: "3d", label: "3D" },
-            { text: "medicine", label: "Medicine" },
-            // { text: "consent", label: "Patient Consent" },
-        ];
+        { text: "patient", label: "Patient Details" },
+        { text: "ToothCondition", label: "Condition" },
+        { text: "chart", label: "Treatment" },
+        { text: "3d", label: "3D" },
+        { text: "medicine", label: "Medicine" },
+    ];
 
-    const [activeTab, setActiveTab] = useState(currentRole === "Dentist" ? "patient" : "chart");
+    const [activeTab, setActiveTab] = useState(currentRole === "Dentist" ? "patient" : "patient");
     const [patientDetails, setPatientDetails] = useState("");
     const [conditions, setConditions] = useState([]);
     const [treatment, setTreatment] = useState([]);
@@ -39,18 +41,15 @@ const Examination = () => {
     const [tooth, setTooth] = useState([]);
     const [examinationMedicine, setExaminationMedicine] = useState([])
     const [surfaceCondition, setSurfaceCondition] = useState([])
-
     const [showToothProcedure, setShowToothProcedure] = useState(false);
     const [showUpdateToothProcedure, setShowUpdateToothProcedure] = useState(false);
     const [showAddMedicine, setShowAddMedicine] = useState(false);
-
     const [currentTooth, setCurrentTooth] = useState(null);
     const [currentToothFinding, setCurrentToothFinding] = useState(null);
     const [selectedMedicine, setSelectedMedicine] = useState(null);
-
     const [activeFilter, setActiveFilter] = useState("ALL");
-
     const [isLoading, setIsLoading] = useState(true);
+    const [showToothRecordCondition, setshowToothRecordCondition] = useState(false)
 
     const laodToothFinding = async () => {
         try {
@@ -68,10 +67,7 @@ const Examination = () => {
     }
 
     const filteredToothFinding = activeFilter === "ALL"
-        ? toothFinding
-        : toothFinding.filter(
-            item => item.status === activeFilter
-        );
+        ? toothFinding : toothFinding.filter(item => item.status === activeFilter);
 
     const getExaminationMedicine = async () => {
         try {
@@ -141,9 +137,7 @@ const Examination = () => {
             );
 
         } finally {
-
             setIsLoading(false);
-
         }
     };
 
@@ -180,6 +174,20 @@ const Examination = () => {
                     patientDetails={patientDetails}
                     getExaminationMedicine={getExaminationMedicine}
                     selectedMedicine={selectedMedicine}
+                />
+            }
+
+            {showToothRecordCondition &&
+                <ToothRecordConditionModal
+                    setShowToothProcedure={setshowToothRecordCondition}
+                    currentTooth={currentTooth}
+                    setCurrentTooth={setCurrentTooth}
+                    conditions={conditions}
+                    treatment={treatment}
+                    surfaces={surfaces}
+                    patientDetails={patientDetails}
+                    laodToothFinding={laodToothFinding}
+                    surfaceCondition={surfaceCondition}
                 />
             }
 
@@ -245,6 +253,15 @@ const Examination = () => {
                             />
                         }
 
+                        {activeTab === "ToothCondition" &&
+                            <ToothConditionTab
+                                setShowToothProcedure={setshowToothRecordCondition}
+                                setCurrentTooth={setCurrentTooth}
+                                currentTooth={currentTooth}
+                                toothFinding={filteredToothFinding}
+                            />
+                        }
+
                         {activeTab === "chart" &&
                             <DentalChart2D
                                 setShowToothProcedure={setShowToothProcedure}
@@ -270,16 +287,10 @@ const Examination = () => {
                             />
                         }
 
-                        {activeTab === "consent" &&
-                            <ConsentTab
-                                patientDetails={patientDetails}
-                                isSigned={isSigned}
-                            />
-                        }
-
                     </div>
 
-                    {activeTab === "chart" || activeTab === "3d" ? <PenandaWarna conditions={conditions} /> : "" }
+                    {activeTab === "chart" || activeTab === "3d"  ? <PenandaWarna conditions={conditions} /> : "" }
+                    {activeTab === "ToothCondition" ? <PenandaWarna conditions={conditions} /> : "" }
 
                 </div>
 
