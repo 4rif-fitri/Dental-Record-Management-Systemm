@@ -53,6 +53,7 @@ class ToothFindingController extends Controller
     }
 
 
+
     public function createFinding(Request $request)
     {
         try {
@@ -60,40 +61,36 @@ class ToothFindingController extends Controller
             $request->validate([
                 'patient_id' => 'required|exists:users,id',
                 'tooth_id' => 'required',
-                'status' => 'required|string',
 
                 'selectedSurfaceIds' => 'required|array|min:1',
 
                 'selectedSurfaceIds.*.surface_id' =>
                     'required|integer|exists:surfaces,id',
 
-                'selectedSurfaceIds.*.surface_condition_id' =>
-                    'required|integer|exists:surface_conditions,id',
-
                 'finding_description' => 'nullable|string',
             ]);
 
             $toothFinding = DB::transaction(function () use ($request) {
 
+                // Create Tooth Finding
                 $finding = new ToothFinding();
 
                 $finding->patient_id = $request->patient_id;
                 $finding->tooth_id = $request->tooth_id;
                 $finding->condition_id = $request->condition_id;
                 $finding->procedure_id = $request->procedure_id;
-                $finding->finding_description =
-                    $request->finding_description ?? "";
-                $finding->status = $request->status;
+                $finding->finding_description = $request->finding_description ?? "";
+                $finding->status = $request->status ?? "";
+                $finding->type = $request->type;
 
                 $finding->save();
 
-                foreach ($request->selectedSurfaceIds as $item) {
+                // Save selected surfaces
+                foreach ($request->selectedSurfaceIds as $surface) {
 
                     ToothSurface::create([
                         'tooth_findings_id' => $finding->id,
-                        'surface_id' => $item['surface_id'],
-                        'surface_condition_id' =>
-                            $item['surface_condition_id'],
+                        'surface_id' => $surface['surface_id'],
                     ]);
 
                 }
@@ -123,6 +120,7 @@ class ToothFindingController extends Controller
             ], 500);
         }
     }
+
 
 
     public function updateFinding(Request $request, $id)

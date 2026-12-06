@@ -27,16 +27,14 @@ const ToothRecordConditionModal = ({
             patient_id: patientDetails.id,
             condition_id: selectedCondition.id,
             tooth_id: currentTooth.id,
-            status: "Condition",
+            status: "",
             selectedSurfaceIds: selectedSurface,
-            finding_description: notes
+            finding_description: notes,
+            type: "Condition"
         };
 
         try {
-            const response = await api.post(
-                "/toothFinding/store",
-                jsonData,
-            );
+            await api.post("/toothFinding/store", jsonData,);
 
             Swal.fire({
                 icon: 'success',
@@ -48,6 +46,9 @@ const ToothRecordConditionModal = ({
             hanleCloseModal();
 
         } catch (error) {
+
+            console.log(error.response)
+
             Swal.fire({
                 icon: 'error',
                 title: 'Error',

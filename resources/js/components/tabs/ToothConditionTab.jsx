@@ -59,7 +59,11 @@ const ToothConditionTab = ({ setShowToothProcedure, setCurrentTooth, toothFindin
         const element = document.getElementById(`tooth-${id}`);
 
         if (element) {
-            element.innerText = latestFinding?.condition.condition_code;
+            if(latestFinding.condition === null){
+                element.innerText = latestFinding?.procedure.color_code;
+            }else{
+                element.innerText = latestFinding?.condition.condition_code;
+            }
         }
         sortedFindings.forEach(finding => {
 

@@ -3,7 +3,13 @@ import "../InteractivePolygon.css";
 
 const BoxFiveSurface = ({ currentTooth = {}, skala }) => {
 
-    const conditionColor = currentTooth.condition?.color_code || "#93c5fd";
+    let conditionColor
+
+    if(currentTooth.condition === null){
+        conditionColor = currentTooth?.procedure.color_code;
+    }else{
+        conditionColor = currentTooth?.condition.color_code;
+    }
 
     const selected = currentTooth.surfaces || [];
 

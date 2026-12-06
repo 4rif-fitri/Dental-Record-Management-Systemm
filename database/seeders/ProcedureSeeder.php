@@ -11,10 +11,7 @@ class ProcedureSeeder extends Seeder
     {
         $procedures = [
 
-            // =====================================
-            // DIAGNOSTIC
-            // =====================================
-
+            // Diagnostic
             [
                 '1253',
                 'Dental Examination and Charting',
@@ -28,10 +25,7 @@ class ProcedureSeeder extends Seeder
                 'Diagnostic'
             ],
 
-            // =====================================
-            // PREVENTIVE
-            // =====================================
-
+            // Preventive
             [
                 '1205',
                 'Dental Scaling and Polishing',
@@ -75,10 +69,7 @@ class ProcedureSeeder extends Seeder
                 'Preventive'
             ],
 
-            // =====================================
-            // PERIODONTAL
-            // =====================================
-
+            // Periodontal
             [
                 '1178',
                 'Subgingival Scaling - Gross',
@@ -92,10 +83,7 @@ class ProcedureSeeder extends Seeder
                 'Periodontal'
             ],
 
-            // =====================================
-            // RESTORATIVE
-            // =====================================
-
+            // Restorative
             [
                 '1242',
                 'Restoration - Deciduous Tooth',
@@ -139,10 +127,7 @@ class ProcedureSeeder extends Seeder
                 'Restorative'
             ],
 
-            // =====================================
-            // ENDODONTIC
-            // =====================================
-
+            // Endodontic
             [
                 '1246',
                 'Root Canal Treatment - Interim Visits',
@@ -192,10 +177,7 @@ class ProcedureSeeder extends Seeder
                 'Endodontic'
             ],
 
-            // =====================================
-            // SURGICAL
-            // =====================================
-
+            // Surgical
             [
                 '1305',
                 'Extraction - Permanent Tooth',
@@ -227,10 +209,7 @@ class ProcedureSeeder extends Seeder
                 'Surgical'
             ],
 
-            // =====================================
-            // PROSTHODONTIC
-            // =====================================
-
+            // Prosthodontic
             [
                 '1313',
                 'Dental Crown',
@@ -261,25 +240,66 @@ class ProcedureSeeder extends Seeder
                 'Provision of a complete lower denture.',
                 'Prosthodontic'
             ],
+        ];
 
+        // Color configuration by procedure type
+        $colors = [
+            'Diagnostic' => [
+                'color' => 'Blue',
+                'color_code' => '#3B82F6',
+            ],
+
+            'Preventive' => [
+                'color' => 'Green',
+                'color_code' => '#22C55E',
+            ],
+
+            'Periodontal' => [
+                'color' => 'Teal',
+                'color_code' => '#14B8A6',
+            ],
+
+            'Restorative' => [
+                'color' => 'Orange',
+                'color_code' => '#F97316',
+            ],
+
+            'Endodontic' => [
+                'color' => 'Purple',
+                'color_code' => '#A855F7',
+            ],
+
+            'Surgical' => [
+                'color' => 'Red',
+                'color_code' => '#EF4444',
+            ],
+
+            'Prosthodontic' => [
+                'color' => 'Indigo',
+                'color_code' => '#6366F1',
+            ],
         ];
 
         foreach ($procedures as $item) {
 
+            $procedureType = $item[3];
+
+            $color = $colors[$procedureType];
+
             DB::table('procedure')->updateOrInsert(
-
-                ['procedure_code' => $item[0]],
-
+                [
+                    'procedure_code' => $item[0],
+                ],
                 [
                     'procedure_name' => $item[1],
                     'procedure_description' => $item[2],
-                    'procedure_type' => $item[3],
+                    'procedure_type' => $procedureType,
+                    'color' => $color['color'],
+                    'color_code' => $color['color_code'],
                     'updated_at' => now(),
                     'created_at' => now(),
                 ]
-
             );
-
         }
     }
 }

@@ -34,12 +34,12 @@ const BoxCondition = ({ procedure, updateProcedureStatus, setShowUpdateToothProc
                         </p>
                     </div>
 
-                    <div className="mb-2 grid grid-cols-1 sm:grid-cols-2">
-                        <h1>Condition:</h1>
-                        <p className="font-semibold rounded">
-                            {procedure.condition?.condition_name}
-                        </p>
-                    </div>
+                    {/*<div className="mb-2 grid grid-cols-1 sm:grid-cols-2">*/}
+                    {/*    <h1>Condition:</h1>*/}
+                    {/*    <p className="font-semibold rounded">*/}
+                    {/*        {procedure.condition?.condition_name}*/}
+                    {/*    </p>*/}
+                    {/*</div>*/}
 
                     <div className="mb-2 grid grid-cols-1 sm:grid-cols-2">
                         <h1>Treatment:</h1>

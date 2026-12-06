@@ -3,26 +3,29 @@ import "./InteractivePolygon.css";
 
 const FiveSurface = ({onSelect, toothNumber, jaw, selectedSurfaces = []}) => {
 
-    let areas
     let jaww = [1, 2, 5, 6].includes(
         Math.floor(Number(toothNumber) / 10)
     ) ? "upper" : "lower";
 
-    if(jaww === "upper"){
-        areas = [
-            { id: 7, name: "Buccal", points: "0,0 400,0 195,150 105,150" },
-            { id: 5, name: "Mesial", points: "0,0 150,170 0,300" },
-            { id: 6, name: "Distal", points: "300,0 300,300 170,150" },
-            { id: 1, name: "Palatal", points: "0,300 300,300 195,180 105,180" },
-        ];
-    }else if(jaww === "lower"){
-        areas = [
-            { id: 7, name: "Buccal", points: "0,0 400,0 195,150 105,150" },
-            { id: 5, name: "Mesial", points: "0,0 150,170 0,300" },
-            { id: 6, name: "Distal", points: "300,0 300,300 170,150" },
-            { id: 3, name: "Lingual", points: "0,300 300,300 195,180 105,180" },
-        ];
-    }
+    const areas = [
+        {
+            id: 7,
+            name: "Buccal",
+            points: "0,0 300,0 195,150 105,150"
+        },{
+            id: 5,
+            name: "Mesial",
+            points: "0,0 150,170 0,300"
+        },{
+            id: 6,
+            name: "Distal",
+            points: "300,0 300,300 170,150"
+        },{
+            id: jawType === "upper" ? 1 : 3,
+            name: jawType === "upper" ? "Palatal" : "Lingual",
+            points: "0,300 300,300 195,180 105,180"
+        }
+    ];
 
     // Get condition color for each surface
     const getSurfaceColor = (surfaceId) => {

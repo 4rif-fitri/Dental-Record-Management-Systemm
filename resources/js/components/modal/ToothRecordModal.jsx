@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import FiveSurfacee from "@/components/tooth/FiveSurfacee.jsx";
 import FourSurfacee from "@/components/tooth/FourSurfacee.jsx";
 import api from '@/lib/axios';
@@ -7,9 +7,15 @@ import PageTitle from "@/components/atom/PageTitle.jsx";
 
 const ToothRecordModal = ({
     laodToothFinding,
-    patientDetails, setShowToothProcedure,currentTooth,
-    setCurrentTooth, conditions,treatment, surfaces,
+    patientDetails,
+    setShowToothProcedure,
+    currentTooth,
+    setCurrentTooth,
+    conditions,
+    treatment,
+    surfaces,
     surfaceCondition
+
 }) => {
 
     const [selectedSurface, setSelectedSurface] = useState([]);
@@ -33,14 +39,12 @@ const ToothRecordModal = ({
             tooth_id: currentTooth.id,
             status: "Planning",
             selectedSurfaceIds: selectedSurface,
-            finding_description: notes
+            finding_description: notes,
+            type: "Treatment"
         };
 
         try {
-            const response = await api.post(
-                "/toothFinding/store",
-                jsonData,
-            );
+            await api.post("/toothFinding/store",jsonData,);
 
             Swal.fire({
                 icon: 'success',
@@ -52,6 +56,9 @@ const ToothRecordModal = ({
             hanleCloseModal();
 
         } catch (error) {
+
+            console.log(error.response)
+
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -70,23 +77,14 @@ const ToothRecordModal = ({
         setSelectedSurface(prevState => {
 
             if (condition_id === "") {
-                return prevState.filter(
-                    item => item.surface_id !== Number(surface_id)
-                );
+                return prevState.filter(item => item.surface_id !== Number(surface_id))
             }
 
-            const existing = prevState.find(
-                item => item.surface_id === Number(surface_id)
-            );
+            const existing = prevState.find(item => item.surface_id === Number(surface_id));
 
             if (existing) {
                 return prevState.map(item =>
-                    item.surface_id === Number(surface_id)
-                        ? {
-                            ...item,
-                            surface_condition_id: Number(condition_id)
-                        }
-                        : item
+                    item.surface_id === Number(surface_id) ? { ...item, surface_condition_id: Number(condition_id) } : item
                 );
             }
 
@@ -173,25 +171,6 @@ const ToothRecordModal = ({
                     <div className="flex flex-col gap-2">
 
                         <div className={"grid grid-cols-1 md:grid-cols-1 gap-4"}>
-                            <div>
-                                <label className="text-2xl font-medium">Tooth Condition</label>
-                                <select name="condition" className="w-full select"
-                                    value={selectedCondition.id ?? ""}
-                                    onChange={(e) => {
-                                        const id = e.target.value;
-                                        const selected = conditions.find(item => String(item.id) === id);
-                                        setSelectedCondition(selected || {});
-                                    }} required>
-
-                                    <option value="">Select Condition</option>
-
-                                    {conditions.map((data) => (
-                                        <option key={data.id} value={data.id}>
-                                            {data.condition_code} - {data.condition_name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
 
                             <div>
                                 <label className="text-2xl font-medium">Treatment</label>
@@ -216,8 +195,7 @@ const ToothRecordModal = ({
 
                         <div>
                             <label className="text-2xl font-medium">Notes</label>
-                            <textarea
-                                name="notes"
+                            <textarea name="notes"
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
                                 placeholder="Enter treatment notes..."

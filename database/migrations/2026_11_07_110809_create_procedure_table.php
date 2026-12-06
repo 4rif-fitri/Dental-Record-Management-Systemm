@@ -14,6 +14,8 @@ return new class extends Migration
             $table->string('procedure_name', 150);
             $table->string('procedure_description', 255)->nullable();
             $table->string('procedure_type', 100);
+            $table->string('color', 100);
+            $table->string('color_code', 7);
             $table->timestamps();
         });
     }

@@ -59,7 +59,13 @@ const DentalChart2DTab = ({ setShowToothProcedure, setCurrentTooth, toothFinding
         const element = document.getElementById(`tooth-${id}`);
 
         if (element) {
-            element.innerText = latestFinding?.condition.condition_code;
+            console.log(latestFinding)
+
+            if(latestFinding.condition === null){
+                element.innerText = latestFinding?.procedure.color_code;
+            }else{
+                element.innerText = latestFinding?.condition.condition_code;
+            }
         }
         sortedFindings.forEach(finding => {
 
