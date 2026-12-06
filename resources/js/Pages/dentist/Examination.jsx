@@ -10,6 +10,7 @@ import _condotionTab from "@/components/_exam/_tabs/_condotionTab.jsx";
 import _treatmentTab from "@/components/_exam/_tabs/_treatmentTab.jsx";
 import Tretment from "@/components/tabs/TretmentTab";
 import _treatmentModal from "@/components/_exam/_modal/_treatmentModal.jsx";
+import _updateTreatmentModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
 
 
 const Examination = () => {
@@ -129,6 +130,17 @@ const Examination = () => {
                     patientDetails={patientDetails}
                     laodToothFinding={laodToothFinding}
                     surfaceCondition={surfaceCondition}
+                />
+            )}
+
+            {showUpdateToothProcedure && (
+                <_updateTreatmentModal
+                    setShowUpdateToothProcedure={setShowUpdateToothProcedure}
+                    currentToothFinding={currentToothFinding}
+                    conditions={conditions}
+                    treatment={treatment}
+                    surfaces={surfaces}
+                    laodToothFinding={laodToothFinding}
                 />
             )}
 

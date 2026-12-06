@@ -1,6 +1,9 @@
+
 import React, { useEffect, useMemo, useState } from "react";
+
 import _FourSurface from "@/components/_exam/_tooth/_main/_FourSurface.jsx";
 import _FiveSurface from "@/components/_exam/_tooth/_main/_FiveSurface.jsx";
+
 import api from "@/lib/axios.js";
 import { route } from "ziggy-js";
 
@@ -8,30 +11,37 @@ const _treatmentTab = ({
                            toothFinding = [],
                            setShowToothProcedure,
                            setCurrentTooth,
-                           currentTooth
+                           currentTooth,
                        }) => {
 
     const [teeth, setTeeth] = useState([]);
 
+    // Get treatment findings
     const treatmentFindings = useMemo(() => {
         return (toothFinding ?? []).filter(
             finding => finding.type === "Treatment"
         );
     }, [toothFinding]);
 
+    // Fetch all teeth
     useEffect(() => {
         let isMounted = true;
 
         const getAllTooth = async () => {
             try {
-                const response = await api.get(route("getAllTooth"));
+                const response = await api.get(
+                    route("getAllTooth")
+                );
 
                 if (isMounted) {
                     setTeeth(response.data);
                 }
 
             } catch (error) {
-                console.error("Failed to get teeth:", error);
+                console.error(
+                    "Failed to get teeth:",
+                    error
+                );
             }
         };
 
@@ -43,35 +53,65 @@ const _treatmentTab = ({
 
     }, []);
 
-    useEffect(() => {
+    // Get tooth number from finding
+    const getFindingToothNumber = (finding) => {
 
-        treatmentFindings.forEach(finding => {
+        return (
+            finding.tooth?.tooth_number ??
+            teeth.find(
+                tooth =>
+                    Number(tooth.id) ===
+                    Number(finding.tooth_id)
+            )?.tooth_number
+        );
+    };
 
-            const toothNumber =
-                finding.tooth?.tooth_number ??
-                teeth.find(
-                    tooth => Number(tooth.id) === Number(finding.tooth_id)
-                )?.tooth_number;
+    // Get latest treatment for each tooth
+    const treatmentLabelMap = useMemo(() => {
+
+        const map = new Map();
+
+        const sortedFindings = [...treatmentFindings].sort(
+            (a, b) =>
+                new Date(b.created_at) -
+                new Date(a.created_at)
+        );
+
+        sortedFindings.forEach(finding => {
+
+            const toothNumber = getFindingToothNumber(finding);
 
             if (!toothNumber) return;
 
-            const element = document.getElementById(
-                `tooth-${toothNumber}`
-            );
+            // Keep latest finding only
+            if (!map.has(Number(toothNumber))) {
 
-            if (element) {
-                element.innerText =
-                    finding.condition?.condition_code ??
-                    finding.procedure?.procedure_code ??
-                    "";
+                map.set(Number(toothNumber), {
+                    code:
+                        finding.condition?.condition_code ??
+                        finding.procedure?.procedure_code ??
+                        "",
+                    finding_id: finding.id,
+                });
+
             }
 
         });
 
+        return map;
+
     }, [treatmentFindings, teeth]);
 
+    // Get label code
+    const getToothLabel = (toothNumber) => {
 
-    // Get surface ID daripada relationship Laravel
+        return (
+            treatmentLabelMap.get(Number(toothNumber))?.code || ""
+        );
+
+    };
+
+    // Get surface ID from Laravel relationship
     const getSurfaceId = (surface) => {
 
         return Number(
@@ -82,6 +122,7 @@ const _treatmentTab = ({
 
     };
 
+    // Get surface color
     const getSurfaceColor = (finding, surface) => {
 
         return (
@@ -94,22 +135,28 @@ const _treatmentTab = ({
 
     };
 
+    // Select tooth
     const onSelect = (tooth) => {
+
         console.log("Selected Tooth:", tooth);
 
         setCurrentTooth(tooth);
         setShowToothProcedure(true);
+
     };
 
+    // Render individual tooth
     const renderTooth = (tooth) => {
 
         const findings = treatmentFindings.filter(
-            item => Number(item.tooth_id) === Number(tooth.id)
+            item =>
+                Number(item.tooth_id) === Number(tooth.id)
         );
 
         const sortedFindings = [...findings].sort(
             (a, b) =>
-                new Date(b.created_at) - new Date(a.created_at)
+                new Date(b.created_at) -
+                new Date(a.created_at)
         );
 
         const latestFinding = sortedFindings[0] ?? null;
@@ -128,17 +175,22 @@ const _treatmentTab = ({
 
                     surfaceMap.set(surfaceId, {
                         surface_id: surfaceId,
+
                         color_code: getSurfaceColor(
                             finding,
                             surface
                         ),
+
                         procedure: finding.procedure,
                         condition: finding.condition,
                         surface_condition: surface.surface_condition,
                         finding_id: finding.id,
                     });
+
                 }
+
             });
+
         });
 
         const selectedSurfaces = Array.from(
@@ -152,7 +204,6 @@ const _treatmentTab = ({
         ].includes(tooth.tooth_name)
             ? _FourSurface
             : _FiveSurface;
-
 
         return (
             <ToothComponent
@@ -168,11 +219,13 @@ const _treatmentTab = ({
 
     };
 
+    // Primary upper numbers
     const primaryNumbers = [
         55, 54, 53, 52, 51,
         61, 62, 63, 64, 65
     ];
 
+    // Permanent upper and lower numbers
     const upperPermanent = [
         18, 17, 16, 15, 14, 13, 12, 11,
         21, 22, 23, 24, 25, 26, 27, 28
@@ -183,12 +236,13 @@ const _treatmentTab = ({
         31, 32, 33, 34, 35, 36, 37, 38
     ];
 
+    // Primary lower numbers
     const primaryNumbersLower = [
         85, 84, 83, 82, 81,
         71, 72, 73, 74, 75
     ];
 
-
+    // Render number row
     const renderNumber = (numbers) => {
 
         return numbers.map((number, index) => (
@@ -204,6 +258,7 @@ const _treatmentTab = ({
 
     };
 
+    // Render tooth quadrant
     const renderQuadrant = (type, quadrant) => {
 
         const filtered = teeth.filter(tooth =>
@@ -213,7 +268,8 @@ const _treatmentTab = ({
 
         const sorted = [...filtered].sort(
             (a, b) =>
-                Number(a.tooth_number) - Number(b.tooth_number)
+                Number(a.tooth_number) -
+                Number(b.tooth_number)
         );
 
         const ordered = [1, 4, 5, 8].includes(quadrant)
@@ -224,7 +280,24 @@ const _treatmentTab = ({
 
     };
 
+    // Render treatment labels
+    const renderLabels = (numbers) => {
 
+        return numbers.map(number => (
+
+            <span
+                key={number}
+                id={`tooth-${number}`}
+                className="flex h-7 justify-center border"
+            >
+                {getToothLabel(number)}
+            </span>
+
+        ));
+
+    };
+
+    // Render dual permanent numbers
     const renderDualNumber = (upperNumbers, lowerNumbers) => {
 
         return upperNumbers.map((number, index) => (
@@ -248,7 +321,6 @@ const _treatmentTab = ({
 
     };
 
-
     return (
 
         <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
@@ -268,13 +340,10 @@ const _treatmentTab = ({
 
 
             {/* Primary upper labels */}
-            {[55, 54, 53, 52, 51, 61, 62, 63, 64, 65].map(number => (
-                <span
-                    key={number}
-                    id={`tooth-${number}`}
-                    className="flex h-7 justify-center border"
-                ></span>
-            ))}
+            {renderLabels([
+                55, 54, 53, 52, 51,
+                61, 62, 63, 64, 65
+            ])}
 
 
             <span></span>
@@ -301,18 +370,10 @@ const _treatmentTab = ({
 
 
             {/* Permanent upper labels */}
-            {[
+            {renderLabels([
                 18, 17, 16, 15, 14, 13, 12, 11,
                 21, 22, 23, 24, 25, 26, 27, 28
-            ].map(number => (
-
-                <span
-                    key={number}
-                    id={`tooth-${number}`}
-                    className="flex h-7 justify-center border"
-                ></span>
-
-            ))}
+            ])}
 
 
             {renderDualNumber(
@@ -322,18 +383,10 @@ const _treatmentTab = ({
 
 
             {/* Permanent lower labels */}
-            {[
+            {renderLabels([
                 48, 47, 46, 45, 44, 43, 42, 41,
                 31, 32, 33, 34, 35, 36, 37, 38
-            ].map(number => (
-
-                <span
-                    key={number}
-                    id={`tooth-${number}`}
-                    className="flex h-7 justify-center border"
-                ></span>
-
-            ))}
+            ])}
 
 
             {/* Permanent lower teeth */}
@@ -360,18 +413,10 @@ const _treatmentTab = ({
 
 
             {/* Primary lower labels */}
-            {[
+            {renderLabels([
                 85, 84, 83, 82, 81,
                 71, 72, 73, 74, 75
-            ].map(number => (
-
-                <span
-                    key={number}
-                    id={`tooth-${number}`}
-                    className="flex h-7 justify-center border"
-                ></span>
-
-            ))}
+            ])}
 
 
             <span></span>

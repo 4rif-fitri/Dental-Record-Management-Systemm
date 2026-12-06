@@ -123,11 +123,10 @@ class ToothFindingController extends Controller
 
 
 
+
     public function updateFinding(Request $request, $id)
     {
         $validate = $request->validate([
-
-            'condition_id' => 'required|exists:condition,id',
 
             'procedure_id' => 'required|exists:procedure,id',
 
@@ -136,10 +135,7 @@ class ToothFindingController extends Controller
             'selectedSurfaceIds' => 'required|array|min:1',
 
             'selectedSurfaceIds.*.surface_id' =>
-                'required|exists:surfaces,id',
-
-            'selectedSurfaceIds.*.surface_condition_id' =>
-                'required|exists:surface_conditions,id',
+                'required|integer|exists:surfaces,id',
 
         ]);
 
@@ -149,9 +145,8 @@ class ToothFindingController extends Controller
 
                 $toothFinding = ToothFinding::findOrFail($id);
 
+                // Update treatment details
                 $toothFinding->update([
-
-                    'condition_id' => $validate['condition_id'],
 
                     'procedure_id' => $validate['procedure_id'],
 
@@ -160,11 +155,13 @@ class ToothFindingController extends Controller
 
                 ]);
 
+                // Remove existing surfaces
                 ToothSurface::where(
                     'tooth_findings_id',
                     $toothFinding->id
                 )->delete();
 
+                // Insert updated surfaces
                 foreach ($validate['selectedSurfaceIds'] as $surface) {
 
                     ToothSurface::create([
@@ -173,25 +170,25 @@ class ToothFindingController extends Controller
 
                         'surface_id' => $surface['surface_id'],
 
-                        'surface_condition_id' =>
-                            $surface['surface_condition_id'],
-
                     ]);
 
                 }
 
             });
 
+            // Return updated finding
             $toothFinding = ToothFinding::with([
+
                 'tooth',
-                'condition',
+
                 'procedure',
+
                 'surfaces.surface',
-                'surfaces.surfaceCondition'
+
             ])->findOrFail($id);
 
             return ApiResponse::success(
-                "Finding updated successfully",
+                "Treatment updated successfully",
                 $toothFinding
             )->toJsonResponse();
 
@@ -203,6 +200,7 @@ class ToothFindingController extends Controller
 
         }
     }
+
 
     public function deleteFinding($id)
     {
