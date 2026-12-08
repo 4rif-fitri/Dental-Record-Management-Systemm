@@ -7,14 +7,14 @@ import Swal from "sweetalert2";
 import PageTitle from "@/components/atom/PageTitle.jsx";
 
 const _treatmentModal = ({
-                             laodToothFinding,
-                             patientDetails,
-                             setShowToothProcedure,
-                             currentTooth,
-                             setCurrentTooth,
-                             treatment,
-                             surfaces,
-                         }) => {
+    laodToothFinding,
+    patientDetails,
+    setShowToothProcedure,
+    currentTooth,
+    setCurrentTooth,
+    treatment,
+    surfaces,
+}) => {
 
     const [selectedSurface, setSelectedSurface] = useState([]);
     const [selectedTreatment, setSelectedTreatment] = useState({});

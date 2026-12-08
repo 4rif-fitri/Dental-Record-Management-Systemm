@@ -9,7 +9,7 @@ import { route } from "ziggy-js";
 
 const _treatmentTab = ({
     toothFinding = [],
-    setShowToothProcedure,
+    setShowToothCondition,
     setCurrentTooth,
     currentTooth,
 }) => {
@@ -141,7 +141,7 @@ const _treatmentTab = ({
         console.log("Selected Tooth:", tooth);
 
         setCurrentTooth(tooth);
-        setShowToothProcedure(true);
+        setShowToothCondition(true);
 
     };
 
@@ -193,17 +193,13 @@ const _treatmentTab = ({
 
         });
 
-        const selectedSurfaces = Array.from(
-            surfaceMap.values()
-        );
+        const selectedSurfaces = Array.from(surfaceMap.values());
 
         const ToothComponent = [
             "Central Incisor",
             "Lateral Incisor",
             "Canine"
-        ].includes(tooth.tooth_name)
-            ? _FourSurface
-            : _FiveSurface;
+        ].includes(tooth.tooth_name) ? _FourSurface : _FiveSurface;
 
         return (
             <ToothComponent

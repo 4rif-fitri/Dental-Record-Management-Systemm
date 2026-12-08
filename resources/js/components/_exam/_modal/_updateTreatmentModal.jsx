@@ -9,7 +9,7 @@ import Swal from "sweetalert2";
 import { route } from "ziggy-js";
 
 const _updateTreatmentModal = ({
-                                   setShowUpdateToothProcedure,
+                                   setShowUpdateToothProcedure ,
                                    currentToothFinding,
                                    conditions = [],
                                    treatment = [],

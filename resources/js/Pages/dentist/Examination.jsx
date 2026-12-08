@@ -11,7 +11,9 @@ import _treatmentTab from "@/components/_exam/_tabs/_treatmentTab.jsx";
 import Tretment from "@/components/tabs/TretmentTab";
 import _treatmentModal from "@/components/_exam/_modal/_treatmentModal.jsx";
 import _updateTreatmentModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
-
+import _conditionModal from "@/components/_exam/_modal/_conditionModal.jsx";
+import Condition from "@/components/tabs/Condition.jsx";
+import _updateConditionModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
 
 const Examination = () => {
 
@@ -42,6 +44,8 @@ const Examination = () => {
     const [medicines, setMedicines] = useState([]);
     const [tooth, setTooth] = useState([]);
     const [examinationMedicine, setExaminationMedicine] = useState([])
+    const [showToothCondition,setShowToothCondition] = useState(false)
+    const [showUpdateToothCondition, setShowUpdateToothCondition] = useState(false)
 
     const laodToothFinding = async () => {
         try {
@@ -135,10 +139,32 @@ const Examination = () => {
 
             {showUpdateToothProcedure && (
                 <_updateTreatmentModal
-                    setShowUpdateToothProcedure={setShowUpdateToothProcedure}
+                    setShowUpdateToothProcedure ={setShowUpdateToothProcedure }
                     currentToothFinding={currentToothFinding}
                     conditions={conditions}
                     treatment={treatment}
+                    surfaces={surfaces}
+                    laodToothFinding={laodToothFinding}
+                />
+            )}
+
+            {showToothCondition && (
+                <_conditionModal
+                    laodToothFinding={laodToothFinding}
+                    patientDetails={patientDetails}
+                    setShowToothCondition={setShowToothCondition}
+                    currentTooth={currentTooth}
+                    setCurrentTooth={setCurrentTooth}
+                    conditions={conditions}
+                    surfaces={surfaces}
+                />
+            )}
+
+            {showUpdateToothCondition && (
+                <_updateConditionModal
+                    setShowUpdateToothCondition={setShowUpdateToothCondition}
+                    currentToothFinding={currentToothFinding}
+                    conditions={conditions}
                     surfaces={surfaces}
                     laodToothFinding={laodToothFinding}
                 />
@@ -161,6 +187,9 @@ const Examination = () => {
                         {activeTab === "condition" &&
                             <_condotionTab
                                 toothFinding={toothFinding}
+                                setShowToothCondition={setShowToothCondition}
+                                setCurrentTooth={setCurrentTooth}
+                                currentTooth={currentTooth}
                             />
                         }
 
@@ -182,6 +211,15 @@ const Examination = () => {
                         toothFinding={toothFinding}
                         laodToothFinding={laodToothFinding}
                         setShowUpdateToothProcedure={setShowUpdateToothProcedure}
+                        setCurrentToothFinding={setCurrentToothFinding}
+                    />
+                }
+
+                {activeTab === "condition" &&
+                    <Condition
+                        toothFinding={toothFinding}
+                        laodToothFinding={laodToothFinding}
+                        setShowUpdateToothCondition={setShowUpdateToothCondition}
                         setCurrentToothFinding={setCurrentToothFinding}
                     />
                 }
