@@ -405,7 +405,6 @@ const _updateTreatmentModal = ({
 
                     <div className="flex flex-col gap-4">
 
-                        {/* Treatment */}
                         <div>
 
                             <label className="text-lg font-medium">

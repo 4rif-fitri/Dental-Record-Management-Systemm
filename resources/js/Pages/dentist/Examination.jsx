@@ -14,6 +14,7 @@ import _updateTreatmentModal from "@/components/_exam/_modal/_updateTreatmentMod
 import _conditionModal from "@/components/_exam/_modal/_conditionModal.jsx";
 import Condition from "@/components/tabs/Condition.jsx";
 import _updateConditionModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
+import PenandaWarna from "@/components/molecules/Examination/PenandaWarna.jsx";
 
 const Examination = () => {
 
@@ -104,6 +105,8 @@ const Examination = () => {
             setExaminationMedicine(examinationMedicineResponse.data ?? []);
             setSurfaceCondition(surfaceConditionResponse.data)
 
+            console.log({conditions})
+            console.log({treatment})
         } catch (error) {
 
             console.error(
@@ -206,22 +209,40 @@ const Examination = () => {
 
                 </div>
 
-                {activeTab === "treatment" &&
+
+
+                {activeTab === "treatment" && (
+                    <>
+                        <PenandaWarna
+                            treatment={treatment}
+                            type="treatment"
+                        />
+
                     <Tretment
                         toothFinding={toothFinding}
                         laodToothFinding={laodToothFinding}
                         setShowUpdateToothProcedure={setShowUpdateToothProcedure}
                         setCurrentToothFinding={setCurrentToothFinding}
                     />
+                    </>
+                    )
                 }
 
-                {activeTab === "condition" &&
-                    <Condition
-                        toothFinding={toothFinding}
-                        laodToothFinding={laodToothFinding}
-                        setShowUpdateToothCondition={setShowUpdateToothCondition}
-                        setCurrentToothFinding={setCurrentToothFinding}
-                    />
+                {activeTab === "condition" && (
+                    <>
+                        <PenandaWarna
+                            conditions={conditions}
+                            type="condition"
+                        />
+
+                        <Condition
+                            toothFinding={toothFinding}
+                            laodToothFinding={laodToothFinding}
+                            setShowUpdateToothCondition={setShowUpdateToothCondition}
+                            setCurrentToothFinding={setCurrentToothFinding}
+                        />
+                    </>
+                    )
                 }
 
             </div>

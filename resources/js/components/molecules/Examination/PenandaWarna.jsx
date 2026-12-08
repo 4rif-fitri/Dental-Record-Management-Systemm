@@ -1,30 +1,41 @@
-import React from 'react'
+
+import React from "react";
 import PageTitle from "@/components/atom/PageTitle.jsx";
 
+const PenandaWarna = ({ conditions = [], treatment = [], type = "condition" }) => {
+    const data = type === "condition" ? conditions : treatment;
 
-const PenandaWarna = ({conditions}) => {
+    const label = type === "condition" ? "Tooth Condition" : "Tooth Treatment";
 
-    let ColorCodeTooth = ({ className, label }) => {
-      return (
-          <div className="flex items-center gap-2">
-              <span
-                  className={`w-5 h-5 border-gray-400 rounded-2xl ${className}`}
-              ></span>
-              <p>{label}</p>
-          </div>
-      );
-    }
+    const ColorCodeTooth = ({ color, label }) => (
+        <div className="flex items-center gap-2">
+            <span
+                className="w-5 h-5 border border-gray-400 shrink-0"
+                style={{ backgroundColor: color || "#FFFFFF" }}
+            />
+            <p className="text-sm">{label}</p>
+        </div>
+    );
 
     return (
-        <>
-            <PageTitle title={"Tooth Condition"} />
-            <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mt-5">
-                  {conditions.map((data, idx) =>
-                      <ColorCodeTooth key={idx} label={data.condition_name} className={data.color} />
-                  )}
-            </div>
-        </>
-    );
-}
+        <div className="space-y-3">
+            <PageTitle title={label} />
 
-export default PenandaWarna
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+                {data.map((item) => (
+                    <ColorCodeTooth
+                        key={item.id}
+                        label={
+                            type === "condition"
+                                ? item.condition_name
+                                : item.procedure_name
+                        }
+                        color={item.color_code}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+};
+
+export default PenandaWarna;
