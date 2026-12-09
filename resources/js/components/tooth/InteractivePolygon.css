@@ -27,7 +27,7 @@
 }
 
 .area:hover {
-    fill: #93c5fd !important;
+    fill: rgba(147, 197, 253, 0.75) !important;
     opacity: 1;
 }
 
@@ -52,7 +52,7 @@
 }
 
 .center:hover {
-	background: #bfdbfe;
+    background: rgba(147, 197, 253, 0.75);
 }
 
 .center.active {

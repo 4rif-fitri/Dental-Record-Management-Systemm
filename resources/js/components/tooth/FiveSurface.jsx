@@ -55,6 +55,8 @@ const FiveSurface = ({onSelect, toothNumber, jaw, selectedSurfaces = []}) => {
                         points={area.points}
                         fill={getSurfaceColor(area.id)}
                         stroke="black"
+                        strokeWidth="1.5"
+                        paintOrder="stroke"
                         onClick={() => onSelect?.(area.name)}
                         style={{ cursor: "pointer" }}
                     />

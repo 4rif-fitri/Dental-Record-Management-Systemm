@@ -1,153 +1,288 @@
 
+import React from "react";
+
 const TreatmentModal = ({
                             selectedProcedure,
                             closeModal,
                             handleChange,
                             procedureTypes,
+                            colorPalette,
                             isSaving,
                             handleSubmit,
                             form
                         }) => {
 
+    const updateField = (name, value) => {
+        handleChange({
+            target: {
+                name,
+                value
+            }
+        });
+    };
+
+    const handlePaletteSelect = (item) => {
+        updateField("color", item.name);
+        updateField("color_code", item.hex);
+    };
+
+    const handleHexChange = (value) => {
+        updateField("color_code", value);
+
+        if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+            const matched = colorPalette.find(
+                item => item.hex.toLowerCase() === value.toLowerCase()
+            );
+
+            updateField("color", matched?.name || "Custom");
+        }
+    };
+
+    const validHex = /^#[0-9A-Fa-f]{6}$/.test(form.color_code);
+
     return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
 
-            <div className="w-full max-w-lg bg-white rounded-xl shadow-2xl overflow-hidden">
+            <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
 
-                {/* Header */}
-                <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200">
+                {/* HEADER */}
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-6 py-4">
 
-                    <div>
-                        <h2 className="text-lg font-semibold text-gray-800">
-                            {selectedProcedure
-                                ? "Update Treatment"
-                                : "Create Treatment"}
-                        </h2>
-
-                        <p className="text-xs text-gray-500 mt-1">
-                            Manage dental treatment information.
-                        </p>
-                    </div>
+                    <h2 className="text-2xl font-bold text-gray-900">
+                        {selectedProcedure
+                            ? "Update Treatment"
+                            : "Add Treatment"}
+                    </h2>
 
                     <button
                         type="button"
                         onClick={closeModal}
                         disabled={isSaving}
-                        className="text-gray-400 hover:text-gray-700 text-2xl"
+                        className="text-2xl text-gray-400 hover:text-gray-700"
                     >
                         &times;
                     </button>
 
                 </div>
 
-                {/* Form */}
-                <form onSubmit={handleSubmit}>
+                {/* FORM */}
+                <form onSubmit={handleSubmit} className="space-y-5 p-6">
 
-                    <div className="p-6 space-y-4">
+                    {/* TREATMENT CODE */}
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                            Treatment Code
+                        </label>
 
-                        {/* Procedure Code */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                                Treatment Code
-                            </label>
+                        <input
+                            type="text"
+                            name="procedure_code"
+                            value={form.procedure_code}
+                            onChange={handleChange}
+                            placeholder="Enter treatment code"
+                            required
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
 
-                            <input
-                                type="text"
-                                name="procedure_code"
-                                value={form.procedure_code}
-                                onChange={handleChange}
-                                placeholder="e.g. PROC001"
-                                maxLength={100}
-                                required
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-                            />
+                    {/* TREATMENT NAME */}
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                            Treatment Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="procedure_name"
+                            value={form.procedure_name}
+                            onChange={handleChange}
+                            placeholder="Enter treatment name"
+                            required
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+
+                    {/* DESCRIPTION */}
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                            Description
+                        </label>
+
+                        <textarea
+                            name="procedure_description"
+                            value={form.procedure_description}
+                            onChange={handleChange}
+                            placeholder="Enter treatment description"
+                            rows={3}
+                            className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+
+                    {/* TREATMENT TYPE */}
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                            Treatment Type
+                        </label>
+
+                        <select
+                            name="procedure_type"
+                            value={form.procedure_type}
+                            onChange={handleChange}
+                            required
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            {procedureTypes.map(type => (
+                                <option key={type} value={type}>
+                                    {type}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* COLOR SELECTION */}
+                    <div className="space-y-3">
+
+                        <label className="block text-sm font-medium text-gray-700">
+                            Select Color
+                        </label>
+
+                        <div className="grid grid-cols-6 gap-3">
+
+                            {colorPalette.map(item => (
+
+                                <button
+                                    key={item.hex}
+                                    type="button"
+                                    title={item.name}
+                                    onClick={() => handlePaletteSelect(item)}
+                                    className={`h-14 rounded-xl border-2 transition-all hover:scale-105 ${
+                                        form.color_code?.toLowerCase() === item.hex.toLowerCase()
+                                            ? "border-gray-900 ring-2 ring-gray-200"
+                                            : "border-transparent"
+                                    }`}
+                                    style={{
+                                        backgroundColor: item.hex
+                                    }}
+                                />
+
+                            ))}
+
                         </div>
 
-                        {/* Name */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                                Treatment Name
+                        {/* CUSTOM COLOR */}
+                        <div className="space-y-2">
+
+                            <label className="text-sm text-gray-600">
+                                Custom Color / HEX Code
                             </label>
 
-                            <input
-                                type="text"
-                                name="procedure_name"
-                                value={form.procedure_name}
-                                onChange={handleChange}
-                                placeholder="e.g. Dental Filling"
-                                maxLength={100}
-                                required
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-                            />
+                            <div className="flex gap-3">
+
+                                <input
+                                    type="color"
+                                    value={validHex ? form.color_code : "#3B82F6"}
+                                    onChange={(e) => {
+                                        const hex = e.target.value;
+
+                                        const matched = colorPalette.find(
+                                            item => item.hex.toLowerCase() === hex.toLowerCase()
+                                        );
+
+                                        updateField(
+                                            "color",
+                                            matched?.name || "Custom"
+                                        );
+
+                                        updateField("color_code", hex);
+                                    }}
+                                    className="h-11 w-14 cursor-pointer rounded border border-gray-300 p-1"
+                                />
+
+                                <input
+                                    type="text"
+                                    value={form.color_code}
+                                    onChange={(e) => handleHexChange(e.target.value)}
+                                    placeholder="#3B82F6"
+                                    maxLength={7}
+                                    className={`flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
+                                        validHex
+                                            ? "border-gray-300 focus:ring-blue-500"
+                                            : "border-red-400 focus:ring-red-300"
+                                    }`}
+                                />
+
+                            </div>
+
+                            {!validHex && (
+                                <p className="text-xs text-red-500">
+                                    Please enter a valid HEX color (e.g. #3B82F6).
+                                </p>
+                            )}
+
                         </div>
 
-                        {/* Type */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                                Treatment Type
-                            </label>
+                        {/* COLOR PREVIEW */}
+                        <div className="rounded-xl border border-gray-200 p-4">
 
-                            <select
-                                name="procedure_type"
-                                value={form.procedure_type}
-                                onChange={handleChange}
-                                required
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                            >
-                                {procedureTypes.map(type => (
-                                    <option key={type} value={type}>
-                                        {type}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        {/* Description */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                                Description
-                            </label>
-
-                            <textarea
-                                name="procedure_description"
-                                value={form.procedure_description}
-                                onChange={handleChange}
-                                placeholder="Describe the dental treatment..."
-                                maxLength={255}
-                                rows={3}
-                                required
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                            />
-
-                            <p className="text-xs text-gray-400 text-right mt-1">
-                                {form.procedure_description.length}/255
+                            <p className="mb-3 text-xs text-gray-500">
+                                Color Preview
                             </p>
+
+                            <div className="flex items-center gap-3">
+
+                                <div
+                                    className="h-14 w-14 rounded-xl shadow-sm"
+                                    style={{
+                                        backgroundColor: validHex
+                                            ? form.color_code
+                                            : "#3B82F6"
+                                    }}
+                                />
+
+                                <div>
+                                    <p className="font-semibold text-gray-800">
+                                        {form.procedure_name || "Treatment"}
+                                    </p>
+
+                                    <p className="text-xs text-gray-500">
+                                        {validHex
+                                            ? form.color_code
+                                            : "Invalid HEX"}
+                                    </p>
+
+                                    <p className="text-xs text-gray-500">
+                                        {form.color || "Blue"}
+                                    </p>
+                                </div>
+
+                            </div>
+
                         </div>
 
                     </div>
 
-                    {/* Footer */}
-                    <div className="flex justify-end gap-3 px-6 py-4 bg-gray-50 border-t border-gray-200">
+                    {/* FOOTER */}
+                    <div className="flex justify-end gap-3 border-t pt-4">
 
                         <button
                             type="button"
                             onClick={closeModal}
                             disabled={isSaving}
-                            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm"
+                            className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
                         >
                             Cancel
                         </button>
 
                         <button
                             type="submit"
-                            disabled={isSaving}
-                            className="btn btn-primary"
+                            disabled={isSaving || !validHex}
+                            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {isSaving
                                 ? "Saving..."
                                 : selectedProcedure
                                     ? "Update Treatment"
-                                    : "Create Treatment"}
+                                    : "Add Treatment"}
                         </button>
 
                     </div>

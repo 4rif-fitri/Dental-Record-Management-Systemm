@@ -94,6 +94,8 @@ const BoxFourSurfacee = ({
                             key={area.name}
                             className="area"
                             points={area.points}
+                            strokeWidth="1.5"
+                            paintOrder="stroke"
                             style={{
                                 fill: isSelected ? conditionColor : "white"
                             }}

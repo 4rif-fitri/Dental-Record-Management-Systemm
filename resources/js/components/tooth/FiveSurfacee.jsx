@@ -83,10 +83,7 @@ const FiveSurfacee = ({
 
                 <div className={`container scale-${skala}`}>
 
-                    <svg
-                        className="shapes"
-                        viewBox="0 0 300 300"
-                    >
+                    <svg className="shapes" viewBox="0 0 300 300">
 
                         {areas.map((area) => {
                             const selected = isSelected(area.id);
@@ -97,6 +94,8 @@ const FiveSurfacee = ({
                                     className={`area ${selected ? "active" : ""}`}
                                     points={area.points}
                                     onClick={() => handleClick(area.id)}
+                                    strokeWidth="1.5"
+                                    paintOrder="stroke"
                                     style={{
                                         fill: selected
                                             ? "#3B82F6"

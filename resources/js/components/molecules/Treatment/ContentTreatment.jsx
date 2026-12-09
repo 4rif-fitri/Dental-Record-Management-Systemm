@@ -9,46 +9,79 @@ const ContentTreatment = ({
                           }) => {
 
     return (
-        <tr className="hover:bg-gray-50 transition">
 
+        <tr className="transition hover:bg-gray-50">
+
+            {/* NUMBER */}
             <td className="px-5 py-4 text-gray-500">
                 {index + 1}
             </td>
 
-            {/* Procedure Code */}
+            {/* PROCEDURE CODE */}
             <td className="px-5 py-4">
+
                 <span className="font-mono text-xs font-medium text-gray-600">
                     {procedure.procedure_code}
                 </span>
+
             </td>
 
-            {/* Treatment Name */}
+            {/* PROCEDURE NAME */}
             <td className="px-5 py-4">
+
                 <span className="font-medium text-gray-800">
                     {procedure.procedure_name}
                 </span>
+
             </td>
 
-            {/* Description */}
-            <td className="px-5 py-4 text-gray-600 max-w-sm">
-                {procedure.procedure_description}
-            </td>
 
-            {/* Type */}
+            {/* TYPE */}
             <td className="px-5 py-4">
-                <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700">
+
+                <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                     {procedure.procedure_type}
                 </span>
+
             </td>
 
-            {/* Actions */}
+            {/* COLOR */}
             <td className="px-5 py-4">
+
+                <div className="flex items-center gap-2">
+
+                    <div
+                        className="h-9 w-9 rounded-lg border border-gray-200 shadow-sm"
+                        style={{
+                            backgroundColor: procedure.color_code || "#3B82F6"
+                        }}
+                    />
+
+                    <div className="flex flex-col">
+
+                        <span className="text-xs font-medium text-gray-700">
+                            {procedure.color || "Blue"}
+                        </span>
+
+                        <span className="font-mono text-[10px] text-gray-400">
+                            {procedure.color_code || "#3B82F6"}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </td>
+
+            {/* ACTIONS */}
+            <td className="px-5 py-4">
+
                 <div className="flex justify-center gap-2">
 
                     <button
                         type="button"
                         onClick={() => handleEdit(procedure)}
-                        className="px-3 py-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-medium transition"
+                        className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-100"
                     >
                         Edit
                     </button>
@@ -56,16 +89,19 @@ const ContentTreatment = ({
                     <button
                         type="button"
                         onClick={() => handleDelete(procedure)}
-                        className="px-3 py-1.5 rounded-md bg-red-50 text-red-600 hover:bg-red-100 text-xs font-medium transition"
+                        className="rounded-md bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-100"
                     >
                         Delete
                     </button>
 
                 </div>
+
             </td>
 
         </tr>
+
     );
+
 };
 
 export default ContentTreatment;

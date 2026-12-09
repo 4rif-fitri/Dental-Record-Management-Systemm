@@ -48,6 +48,8 @@ const BoxFiveSurface = ({ currentTooth = {}, skala }) => {
                             key={area.name}
                             className={`area ${isSelected ? "active" : ""}`}
                             points={area.points}
+                            strokeWidth="1.5"
+                            paintOrder="stroke"
                             style={{
                                 "--condition-color": conditionColor
                             }}

@@ -29,7 +29,7 @@ const FourSurfacee = ({
             {
                 id: 2,
                 name: "Labial",
-                points: "0,0 300,0 200,150 105,150"
+                points: "0,0 300,0 170,150 130,150"
             },
             {
                 id: 5,
@@ -52,7 +52,7 @@ const FourSurfacee = ({
             {
                 id: 2,
                 name: "Labial",
-                points: "0,0 400,0 195,150 105,150"
+                points: "0,0 300,0 170,150 130,150"
             },
             {
                 id: 5,
@@ -130,10 +130,7 @@ const FourSurfacee = ({
 
             <div className={`container scale-${skala}`}>
 
-                <svg
-                    className="shapes"
-                    viewBox="0 0 300 300"
-                >
+                <svg className="shapes" viewBox="0 0 300 300">
 
                     {areas.map((area) => {
                         const active = isSelected(area.id);
@@ -141,11 +138,14 @@ const FourSurfacee = ({
 
                         return (
                             <polygon
+                                vectorEffect="non-scaling-stroke"
                                 key={area.id}
                                 points={area.points}
                                 className={`area ${
                                     active ? "active" : ""
                                 }`}
+                                strokeWidth="1.5"
+                                paintOrder="stroke"
                                 onClick={() =>
                                     handleClickSurface(area.id)
                                 }

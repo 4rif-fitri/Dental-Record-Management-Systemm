@@ -14,7 +14,7 @@ class ProcedureController extends Controller
         $procedures = Procedure::latest()->get();
 
         return ApiResponse::success(
-            200,
+            "Success",
             $procedures
         )->toJsonResponse();
     }
@@ -24,7 +24,7 @@ class ProcedureController extends Controller
         $procedure = Procedure::findOrFail($id);
 
         return ApiResponse::success(
-            200,
+            "Success",
             $procedure
         )->toJsonResponse();
     }
@@ -34,14 +34,16 @@ class ProcedureController extends Controller
         $validated = $request->validate([
             'procedure_code' => ['required', 'string', 'max:100'],
             'procedure_name' => ['required', 'string', 'max:100'],
-            'procedure_description' => ['required', 'string', 'max:255'],
+            'procedure_description' => ['nullable', 'string', 'max:255'],
             'procedure_type' => ['required', 'string', 'max:100'],
+            'color' => ['required', 'string', 'max:100'],
+            'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
         $procedure = Procedure::create($validated);
 
         return ApiResponse::success(
-            200,
+            "Success",
             $procedure
         )->toJsonResponse();
     }
@@ -51,8 +53,10 @@ class ProcedureController extends Controller
         $validated = $request->validate([
             'procedure_code' => ['required', 'string', 'max:100'],
             'procedure_name' => ['required', 'string', 'max:100'],
-            'procedure_description' => ['required', 'string', 'max:255'],
+            'procedure_description' => ['nullable', 'string', 'max:255'],
             'procedure_type' => ['required', 'string', 'max:100'],
+            'color' => ['required', 'string', 'max:100'],
+            'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
         $procedure = Procedure::findOrFail($id);
@@ -60,11 +64,10 @@ class ProcedureController extends Controller
         $procedure->update($validated);
 
         return ApiResponse::success(
-            200,
+            "Success",
             $procedure
         )->toJsonResponse();
     }
-
     public function deleteProcedure($id)
     {
         $procedure = Procedure::findOrFail($id);
@@ -72,7 +75,7 @@ class ProcedureController extends Controller
         $procedure->delete();
 
         return ApiResponse::success(
-            200,
+            "Success",
             $procedure
         )->toJsonResponse();
     }

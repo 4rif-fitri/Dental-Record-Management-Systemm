@@ -122,6 +122,8 @@ const BoxFourSurfacee = ({
                         <polygon
                             key={area.id}
                             points={area.points}
+                            strokeWidth="1.5"
+                            paintOrder="stroke"
                             className={`area ${selectedArea ? "active" : ""}`}
                             style={{
                                 fill: selectedArea

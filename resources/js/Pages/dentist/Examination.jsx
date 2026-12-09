@@ -15,6 +15,7 @@ import _conditionModal from "@/components/_exam/_modal/_conditionModal.jsx";
 import Condition from "@/components/tabs/Condition.jsx";
 import _updateConditionModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
 import PenandaWarna from "@/components/molecules/Examination/PenandaWarna.jsx";
+import LoadingPage from "@/components/atom/LoadingPage.jsx";
 
 const Examination = () => {
 
@@ -125,6 +126,8 @@ const Examination = () => {
 
     return (
         <MainLayout>
+
+            {isLoading && <LoadingPage />}
 
             {showToothProcedure && (
                 <_treatmentModal
