@@ -28,9 +28,12 @@ const ListPatient = () => {
     const getAllPatient = async () => {
         try {
             const response = await api.get(route('getAllPatient'));
+            console.log(response.data)
             setPatients(response.data)
         }catch (error){
-            console.log(error)
+            console.error("Status:", error.response?.status);
+            console.error("Response:", error.response?.data);
+            console.error("Error:", error);
         }
 
     }

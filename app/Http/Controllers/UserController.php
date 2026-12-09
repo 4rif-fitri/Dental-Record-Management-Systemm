@@ -166,7 +166,18 @@ class UserController extends Controller
     }
 
     public function getAllPatient(){
-        $patients = User::where('role', 'patient')->get();
+        $patients = User::where('role', 'patient')
+            ->select([
+                'id',
+                'student_staff_id',
+                'ic_passport',
+                'name',
+                'gender',
+                'phone_number',
+                'role',
+                'email',
+            ])
+            ->get();
         return ApiResponse::success('Success', $patients)->toJsonResponse();
     }
 
