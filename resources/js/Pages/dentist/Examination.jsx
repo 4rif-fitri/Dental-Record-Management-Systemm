@@ -16,6 +16,10 @@ import Condition from "@/components/tabs/Condition.jsx";
 import _updateConditionModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
 import PenandaWarna from "@/components/molecules/Examination/PenandaWarna.jsx";
 import LoadingPage from "@/components/atom/LoadingPage.jsx";
+import MedicineModal from "@/components/modal/MedicineModal";
+import MedicineTab from "@/components/tabs/MedicineTab.jsx";
+import DentalChart3D from "@/components/tabs/DentalChart3D.jsx";
+
 
 const Examination = () => {
 
@@ -48,6 +52,9 @@ const Examination = () => {
     const [examinationMedicine, setExaminationMedicine] = useState([])
     const [showToothCondition,setShowToothCondition] = useState(false)
     const [showUpdateToothCondition, setShowUpdateToothCondition] = useState(false)
+    const [showAddMedicine, setShowAddMedicine] = useState(false);
+    const [selectedMedicine, setSelectedMedicine] = useState(null);
+
 
     const laodToothFinding = async () => {
         try {
@@ -63,6 +70,40 @@ const Examination = () => {
             console.log(error);
         }
     }
+
+    const getExaminationMedicine = async () => {
+        try {
+            const id = window.location.pathname.split('/').pop();
+
+            const response = await api.get(
+                route('getExaminationMedicineByPatientId', { id })
+            );
+
+            setExaminationMedicine(response.data ?? []);
+
+        } catch (error) {
+            console.error(
+                "Error loading medicine:",
+                error.response?.data || error.message
+            );
+        }
+    };
+
+
+    const handleToothSelect = (toothNumber) => {
+
+        const selectedTooth = tooth.find(item =>
+            String(item.tooth_number) === String(toothNumber)
+        );
+
+        if (!selectedTooth) {
+            console.log("Tooth not found:", toothNumber);
+            return;
+        }
+
+        setCurrentTooth(selectedTooth);
+        setShowToothProcedure(true);
+    };
 
     const fetchData = async () => {
         try {
@@ -128,6 +169,16 @@ const Examination = () => {
         <MainLayout>
 
             {isLoading && <LoadingPage />}
+
+            {showAddMedicine &&
+                <MedicineModal
+                    medicines={medicines}
+                    setShowAddMedicine={setShowAddMedicine}
+                    patientDetails={patientDetails}
+                    getExaminationMedicine={getExaminationMedicine}
+                    selectedMedicine={selectedMedicine}
+                />
+            }
 
             {showToothProcedure && (
                 <_treatmentModal
@@ -205,6 +256,23 @@ const Examination = () => {
                                 setShowToothProcedure={setShowToothProcedure}
                                 setCurrentTooth={setCurrentTooth}
                                 currentTooth={currentTooth}
+                            />
+                        }
+
+
+                        {activeTab === "3d" &&
+                            <DentalChart3D
+                                toothFinding={toothFinding}
+                                onSelect={handleToothSelect}
+                            />
+                        }
+
+                        {activeTab === "medicine" &&
+                            <MedicineTab
+                                examinationMedicine={examinationMedicine}
+                                setShowAddMedicine={setShowAddMedicine}
+                                setSelectedMedicine={setSelectedMedicine}
+                                getExaminationMedicine={getExaminationMedicine}
                             />
                         }
 
