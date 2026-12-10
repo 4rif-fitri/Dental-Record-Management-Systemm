@@ -31,7 +31,7 @@ const Examination = () => {
         { text: "condition", label: "Condition" },
         { text: "treatment", label: "Treatment" },
         // { text: "3d", label: "3D" },
-        { text: "report", label: "report" },
+        { text: "report", label: "Report" },
         // { text: "medicine", label: "Medicine" },
     ];
 
@@ -241,13 +241,13 @@ const Examination = () => {
                     <TabsHeader setActiveTab={setActiveTab} linkTabs={linkTabs} activeTab={activeTab} />
 
                     {activeTab === "condition" && (
-                        <div className="flex gap-2 flex-wrap items-center">
+                        <div className="grid grid-cols-2 items-center mb-8">
                             {conditionTab.map((tab) => (
                                 <button
                                     key={tab.text}
                                     type="button"
                                     onClick={() => setConditionStatus(tab.label)}
-                                    className={`btn sm:w-50 w-[48%] ${
+                                    className={`btn w-full border border-1 ${
                                         conditionStatus === tab.label
                                             ? "btn-primary"
                                             : "bg-white text-black border"
@@ -308,8 +308,6 @@ const Examination = () => {
                     </div>
 
                 </div>
-
-
 
                 {activeTab === "treatment" && (
                     <>
