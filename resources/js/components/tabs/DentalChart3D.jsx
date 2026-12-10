@@ -314,6 +314,57 @@ const DentalChart3D = ({ toothFinding = [] }) => {
 
     return (
         <>
+            {/* FILTERS */}
+
+            <div className="flex justify-end  flex-wrap gap-4">
+
+                <div className="flex items-center gap-3 p-1">
+
+                    <label className="font-semibold">
+                        Dentition:
+                    </label>
+
+                    <select
+                        className="select select-bordered w-full max-w-xs"
+                        value={selectedDentition}
+                        onChange={(e) => {
+                            setSelectedDentition(e.target.value);
+                            setSelectedTooth(null);
+                            setFocusPoint(null);
+                            setClickedToothInfo(null);
+                        }}
+                    >
+                        <option value="primary">Primary</option>
+                        <option value="permanent">Permanent</option>
+                    </select>
+
+                </div>
+
+                <div className="flex items-center gap-3 p-1">
+
+                    <label className="font-semibold">
+                        Jaw:
+                    </label>
+
+                    <select
+                        className="select select-bordered w-full max-w-xs"
+                        value={selectedJaw}
+                        onChange={(e) => {
+                            setSelectedJaw(e.target.value);
+                            setSelectedTooth(null);
+                            setFocusPoint(null);
+                            setClickedToothInfo(null);
+                        }}
+                    >
+                        <option value="upper">Upper</option>
+                        <option value="lower">Lower</option>
+                        <option value="all">All</option>
+                    </select>
+
+                </div>
+
+            </div>
+
             <div className="h-160 gap-0 bg-[#0f172a] overflow-hidden relative">
 
                 {/* TOOTH INFORMATION */}
@@ -524,56 +575,7 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                 </Canvas>
             </div>
 
-            {/* FILTERS */}
 
-            <div className="flex flex-wrap gap-4">
-
-                <div className="flex items-center gap-3 p-1">
-
-                    <label className="font-semibold">
-                        Dentition:
-                    </label>
-
-                    <select
-                        className="select select-bordered w-full max-w-xs"
-                        value={selectedDentition}
-                        onChange={(e) => {
-                            setSelectedDentition(e.target.value);
-                            setSelectedTooth(null);
-                            setFocusPoint(null);
-                            setClickedToothInfo(null);
-                        }}
-                    >
-                        <option value="primary">Primary</option>
-                        <option value="permanent">Permanent</option>
-                    </select>
-
-                </div>
-
-                <div className="flex items-center gap-3 p-1">
-
-                    <label className="font-semibold">
-                        Jaw:
-                    </label>
-
-                    <select
-                        className="select select-bordered w-full max-w-xs"
-                        value={selectedJaw}
-                        onChange={(e) => {
-                            setSelectedJaw(e.target.value);
-                            setSelectedTooth(null);
-                            setFocusPoint(null);
-                            setClickedToothInfo(null);
-                        }}
-                    >
-                        <option value="upper">Upper</option>
-                        <option value="lower">Lower</option>
-                        <option value="all">All</option>
-                    </select>
-
-                </div>
-
-            </div>
         </>
     );
 };
