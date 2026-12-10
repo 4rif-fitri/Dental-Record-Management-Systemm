@@ -8,22 +8,52 @@ import api from "@/lib/axios.js";
 import { route } from "ziggy-js";
 
 const _treatmentTab = ({
-    toothFinding = [],
-    setShowToothCondition,
-    setCurrentTooth,
-    currentTooth,
-}) => {
-
+                           toothFinding = [],
+                           setShowToothCondition,
+                           setCurrentTooth,
+                           currentTooth,
+                       }) => {
     const [teeth, setTeeth] = useState([]);
+    const [selectedDentition, setSelectedDentition] = useState("all");
 
-    // Get treatment findings
+    // =========================================
+    // TOOTH NUMBERS
+    // =========================================
+
+    const primaryNumbers = [
+        55, 54, 53, 52, 51,
+        61, 62, 63, 64, 65,
+    ];
+
+    const primaryNumbersLower = [
+        85, 84, 83, 82, 81,
+        71, 72, 73, 74, 75,
+    ];
+
+    const upperPermanent = [
+        18, 17, 16, 15, 14, 13, 12, 11,
+        21, 22, 23, 24, 25, 26, 27, 28,
+    ];
+
+    const lowerPermanent = [
+        48, 47, 46, 45, 44, 43, 42, 41,
+        31, 32, 33, 34, 35, 36, 37, 38,
+    ];
+
+    // =========================================
+    // GET TREATMENT FINDINGS
+    // =========================================
+
     const treatmentFindings = useMemo(() => {
         return (toothFinding ?? []).filter(
             finding => finding.type === "Condition"
         );
     }, [toothFinding]);
 
-    // Fetch all teeth
+    // =========================================
+    // FETCH ALL TEETH
+    // =========================================
+
     useEffect(() => {
         let isMounted = true;
 
@@ -36,12 +66,8 @@ const _treatmentTab = ({
                 if (isMounted) {
                     setTeeth(response.data);
                 }
-
             } catch (error) {
-                console.error(
-                    "Failed to get teeth:",
-                    error
-                );
+                console.error("Failed to get teeth:", error);
             }
         };
 
@@ -50,25 +76,27 @@ const _treatmentTab = ({
         return () => {
             isMounted = false;
         };
-
     }, []);
 
-    // Get tooth number from finding
-    const getFindingToothNumber = (finding) => {
+    // =========================================
+    // GET TOOTH NUMBER FROM FINDING
+    // =========================================
 
+    const getFindingToothNumber = (finding) => {
         return (
             finding.tooth?.tooth_number ??
             teeth.find(
                 tooth =>
-                    Number(tooth.id) ===
-                    Number(finding.tooth_id)
+                    Number(tooth.id) === Number(finding.tooth_id)
             )?.tooth_number
         );
     };
 
-    // Get latest treatment for each tooth
-    const treatmentLabelMap = useMemo(() => {
+    // =========================================
+    // GET LATEST TREATMENT LABEL
+    // =========================================
 
+    const treatmentLabelMap = useMemo(() => {
         const map = new Map();
 
         const sortedFindings = [...treatmentFindings].sort(
@@ -78,14 +106,11 @@ const _treatmentTab = ({
         );
 
         sortedFindings.forEach(finding => {
-
             const toothNumber = getFindingToothNumber(finding);
 
             if (!toothNumber) return;
 
-            // Keep latest finding only
             if (!map.has(Number(toothNumber))) {
-
                 map.set(Number(toothNumber), {
                     code:
                         finding.condition?.condition_code ??
@@ -93,38 +118,31 @@ const _treatmentTab = ({
                         "",
                     finding_id: finding.id,
                 });
-
             }
-
         });
 
         return map;
-
     }, [treatmentFindings, teeth]);
 
-    // Get label code
     const getToothLabel = (toothNumber) => {
-
         return (
             treatmentLabelMap.get(Number(toothNumber))?.code || ""
         );
-
     };
 
-    // Get surface ID from Laravel relationship
-    const getSurfaceId = (surface) => {
+    // =========================================
+    // SURFACE HELPERS
+    // =========================================
 
+    const getSurfaceId = (surface) => {
         return Number(
             surface.pivot?.surface_id ??
             surface.surface_id ??
             surface.id
         );
-
     };
 
-    // Get surface color
     const getSurfaceColor = (finding, surface) => {
-
         return (
             finding.procedure?.color_code ??
             finding.condition?.color_code ??
@@ -132,22 +150,24 @@ const _treatmentTab = ({
             surface.color_code ??
             "#FFFFFF"
         );
-
     };
 
-    // Select tooth
-    const onSelect = (tooth) => {
+    // =========================================
+    // SELECT TOOTH
+    // =========================================
 
+    const onSelect = (tooth) => {
         console.log("Selected Tooth:", tooth);
 
         setCurrentTooth(tooth);
         setShowToothCondition(true);
-
     };
 
-    // Render individual tooth
-    const renderTooth = (tooth) => {
+    // =========================================
+    // RENDER TOOTH
+    // =========================================
 
+    const renderTooth = (tooth) => {
         const findings = treatmentFindings.filter(
             item =>
                 Number(item.tooth_id) === Number(tooth.id)
@@ -164,42 +184,38 @@ const _treatmentTab = ({
         const surfaceMap = new Map();
 
         sortedFindings.forEach(finding => {
-
             finding.surfaces?.forEach(surface => {
-
                 const surfaceId = getSurfaceId(surface);
 
                 if (!Number.isFinite(surfaceId)) return;
 
                 if (!surfaceMap.has(surfaceId)) {
-
                     surfaceMap.set(surfaceId, {
                         surface_id: surfaceId,
-
                         color_code: getSurfaceColor(
                             finding,
                             surface
                         ),
-
                         procedure: finding.procedure,
                         condition: finding.condition,
                         surface_condition: surface.surface_condition,
                         finding_id: finding.id,
                     });
-
                 }
-
             });
-
         });
 
-        const selectedSurfaces = Array.from(surfaceMap.values());
+        const selectedSurfaces = Array.from(
+            surfaceMap.values()
+        );
 
         const ToothComponent = [
             "Central Incisor",
             "Lateral Incisor",
-            "Canine"
-        ].includes(tooth.tooth_name) ? _FourSurface : _FiveSurface;
+            "Canine",
+        ].includes(tooth.tooth_name)
+            ? _FourSurface
+            : _FiveSurface;
 
         return (
             <ToothComponent
@@ -212,51 +228,28 @@ const _treatmentTab = ({
                 onSelect={() => onSelect(tooth)}
             />
         );
-
     };
 
-    // Primary upper numbers
-    const primaryNumbers = [
-        55, 54, 53, 52, 51,
-        61, 62, 63, 64, 65
-    ];
+    // =========================================
+    // RENDER NUMBER
+    // =========================================
 
-    // Permanent upper and lower numbers
-    const upperPermanent = [
-        18, 17, 16, 15, 14, 13, 12, 11,
-        21, 22, 23, 24, 25, 26, 27, 28
-    ];
-
-    const lowerPermanent = [
-        48, 47, 46, 45, 44, 43, 42, 41,
-        31, 32, 33, 34, 35, 36, 37, 38
-    ];
-
-    // Primary lower numbers
-    const primaryNumbersLower = [
-        85, 84, 83, 82, 81,
-        71, 72, 73, 74, 75
-    ];
-
-    // Render number row
     const renderNumber = (numbers) => {
-
         return numbers.map((number, index) => (
-
             <span
                 key={`${number}-${index}`}
                 className="flex justify-center items-end font-semibold"
             >
                 {number}
             </span>
-
         ));
-
     };
 
-    // Render tooth quadrant
-    const renderQuadrant = (type, quadrant) => {
+    // =========================================
+    // RENDER QUADRANT
+    // =========================================
 
+    const renderQuadrant = (type, quadrant) => {
         const filtered = teeth.filter(tooth =>
             tooth.tooth_type === type &&
             Number(tooth.quadrant) === quadrant
@@ -273,36 +266,34 @@ const _treatmentTab = ({
             : sorted;
 
         return ordered.map(renderTooth);
-
     };
 
-    // Render treatment labels
+    // =========================================
+    // RENDER LABELS
+    // =========================================
+
     const renderLabels = (numbers) => {
-
         return numbers.map(number => (
-
             <span
                 key={number}
                 id={`tooth-${number}`}
-                className="flex h-7 justify-center border"
+                className="flex h-7 justify-center items-center border text-xs font-semibold"
             >
                 {getToothLabel(number)}
             </span>
-
         ));
-
     };
 
-    // Render dual permanent numbers
+    // =========================================
+    // RENDER PERMANENT DUAL NUMBERS
+    // =========================================
+
     const renderDualNumber = (upperNumbers, lowerNumbers) => {
-
         return upperNumbers.map((number, index) => (
-
             <span
                 key={number}
                 className="grid grid-rows-2 font-semibold"
             >
-
                 <p className="flex justify-center items-start border-t-0 border-l-0 border-r-0 mb-7.5">
                     {number}
                 </p>
@@ -310,17 +301,18 @@ const _treatmentTab = ({
                 <p className="flex justify-center items-end">
                     {lowerNumbers[index]}
                 </p>
-
             </span>
-
         ));
-
     };
 
-    return (
+    // =========================================
+    // LAYOUT 1: ALL DENTITION
+    // =========================================
 
+    const renderAllLayout = () => (
         <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
 
+            {/* Primary Upper Numbers */}
             <span></span>
             <span></span>
             <span></span>
@@ -334,13 +326,8 @@ const _treatmentTab = ({
             <span></span>
             <span></span>
 
-
-            {/* Primary upper labels */}
-            {renderLabels([
-                55, 54, 53, 52, 51,
-                61, 62, 63, 64, 65
-            ])}
-
+            {/* Primary Upper Labels */}
+            {renderLabels(primaryNumbers)}
 
             <span></span>
             <span></span>
@@ -349,56 +336,51 @@ const _treatmentTab = ({
             <span></span>
             <span></span>
 
-
-            {/* Primary upper teeth */}
+            {/* Primary Upper Teeth */}
             {renderQuadrant("primary", 5)}
             {renderQuadrant("primary", 6)}
 
-
+            {/* Permanent Upper Teeth */}
             <span></span>
             <span></span>
             <span></span>
 
-
-            {/* Permanent upper teeth */}
             {renderQuadrant("permanent", 1)}
             {renderQuadrant("permanent", 2)}
 
+            {/* Permanent Upper Labels */}
+            {renderLabels(upperPermanent)}
 
-            {/* Permanent upper labels */}
-            {renderLabels([
-                18, 17, 16, 15, 14, 13, 12, 11,
-                21, 22, 23, 24, 25, 26, 27, 28
-            ])}
-
-
+            {/* Permanent Upper and Lower Numbers */}
             {renderDualNumber(
                 upperPermanent,
                 lowerPermanent
             )}
 
+            {/* Permanent Lower Labels */}
+            {renderLabels(lowerPermanent)}
 
-            {/* Permanent lower labels */}
-            {renderLabels([
-                48, 47, 46, 45, 44, 43, 42, 41,
-                31, 32, 33, 34, 35, 36, 37, 38
-            ])}
-
-
-            {/* Permanent lower teeth */}
+            {/* Permanent Lower Teeth */}
             {renderQuadrant("permanent", 4)}
             {renderQuadrant("permanent", 3)}
 
-
+            {/* Primary Lower Teeth */}
             <span></span>
             <span></span>
             <span></span>
 
-
-            {/* Primary lower teeth */}
             {renderQuadrant("primary", 8)}
             {renderQuadrant("primary", 7)}
 
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+            {/* Primary Lower Labels */}
+            {renderLabels(primaryNumbersLower)}
 
             <span></span>
             <span></span>
@@ -407,27 +389,172 @@ const _treatmentTab = ({
             <span></span>
             <span></span>
 
-
-            {/* Primary lower labels */}
-            {renderLabels([
-                85, 84, 83, 82, 81,
-                71, 72, 73, 74, 75
-            ])}
-
-
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
+            {/* Primary Lower Numbers */}
             {renderNumber(primaryNumbersLower)}
 
         </div>
-
     );
 
+    // =========================================
+    // LAYOUT 2: PRIMARY ONLY
+    // =========================================
+
+    const renderPrimaryLayout = () => (
+        <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+
+            {/* Upper Primary Numbers */}
+            <span></span>
+            <span></span>
+            <span></span>
+
+            {renderNumber(primaryNumbers)}
+
+            {/* Spacer */}
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+            {/* Upper Primary Labels */}
+            {renderLabels(primaryNumbers)}
+
+            {/* Spacer */}
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+            {/* Upper Primary Teeth */}
+            {renderQuadrant("primary", 5)}
+            {renderQuadrant("primary", 6)}
+
+            {/* Lower Primary Teeth */}
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+            {renderQuadrant("primary", 8)}
+            {renderQuadrant("primary", 7)}
+
+            {/* Spacer */}
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+            {/* Lower Primary Labels */}
+            {renderLabels(primaryNumbersLower)}
+
+            {/* Spacer */}
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+            {/* Lower Primary Numbers */}
+            {renderNumber(primaryNumbersLower)}
+
+        </div>
+    );
+
+    // =========================================
+    // LAYOUT 3: PERMANENT ONLY
+    // =========================================
+
+    const renderPermanentLayout = () => (
+        <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+
+            {/* Upper Permanent Numbers */}
+            {renderNumber(upperPermanent)}
+
+            {/* Upper Permanent Labels */}
+            {renderLabels(upperPermanent)}
+
+            {/* Upper Permanent Teeth */}
+            {renderQuadrant("permanent", 1)}
+            {renderQuadrant("permanent", 2)}
+
+            {/* Lower Permanent Teeth */}
+            {renderQuadrant("permanent", 4)}
+            {renderQuadrant("permanent", 3)}
+
+            {/* Lower Permanent Labels */}
+            {renderLabels(lowerPermanent)}
+
+            {/* Upper and Lower Permanent Numbers */}
+            {renderNumber(lowerPermanent)}
+        </div>
+    );
+
+    // =========================================
+    // MAIN RETURN
+    // =========================================
+
+    return (
+        <div className="w-full">
+
+            {/* DENTITION FILTER */}
+            <div className="flex justify-end items-center gap-2 mb-4">
+
+                <button
+                    type="button"
+                    onClick={() => setSelectedDentition("all")}
+                    className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${
+                        selectedDentition === "all"
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-gray-600 border-gray-300 hover:bg-gray-100"
+                    }`}
+                >
+                    All
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => setSelectedDentition("primary")}
+                    className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${
+                        selectedDentition === "primary"
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-gray-600 border-gray-300 hover:bg-gray-100"
+                    }`}
+                >
+                    Primary
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => setSelectedDentition("permanent")}
+                    className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${
+                        selectedDentition === "permanent"
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-gray-600 border-gray-300 hover:bg-gray-100"
+                    }`}
+                >
+                    Permanent
+                </button>
+
+            </div>
+
+            {/* THREE SEPARATE LAYOUTS */}
+
+            {selectedDentition === "all" && renderAllLayout()}
+
+            {selectedDentition === "primary" && renderPrimaryLayout()}
+
+            {selectedDentition === "permanent" && renderPermanentLayout()}
+
+        </div>
+    );
 };
 
 export default _treatmentTab;
