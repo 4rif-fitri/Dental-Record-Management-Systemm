@@ -271,9 +271,7 @@ Route::middleware(['auth', 'ajax'])->group(function () {
     });
 
     Route::prefix('surfaceCondition')->group(function () {
-        Route::middleware('role:dentist')->group(function () {
-            Route::get('/',[SurfaceConditionController::class, 'getAllSurfaceCondition'])->name('getAllSurfaceCondition');
-        });
+        Route::get('/',[SurfaceConditionController::class, 'getAllSurfaceCondition'])->name('getAllSurfaceCondition');
     });
 
     Route::get('/patient/{id}/report', [ToothFindingController::class, 'getDentalReport'])->name('getDentalReportByPatientId');

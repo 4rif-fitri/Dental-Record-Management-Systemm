@@ -15,7 +15,6 @@ const _conditionModal = ({
                              conditions,
                              surfaces,
                          }) => {
-
     const [selectedSurface, setSelectedSurface] = useState([]);
     const [selectedCondition, setSelectedCondition] = useState({});
     const [notes, setNotes] = useState("");

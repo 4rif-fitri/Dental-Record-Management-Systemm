@@ -261,23 +261,19 @@ const Report = ({ patientDetails = {} }) => {
             >
 
                 {/* REPORT HEADER */}
-                <div className="text-center border-b border-gray-300 pb-5 mb-6">
+                <div className="text-center pb-5 mb-6">
 
                     <h1 className="text-xl font-bold text-gray-900">
-                        DENTAL CLINICAL EXAMINATION
+                        Patient Dental Records
                     </h1>
 
-                    <h2 className="text-lg font-semibold text-gray-700">
-                        & TREATMENT PLAN REPORT
-                    </h2>
+                    {/*<h2 className="text-lg font-semibold text-gray-700">*/}
+                    {/*    & TREATMENT PLAN REPORT*/}
+                    {/*</h2>*/}
 
-                    <p className="text-sm text-gray-500 mt-2">
-                        Patient Dental Records
-                    </p>
-
-                    <p className="text-xs text-gray-500 mt-1">
-                        Report Date: {formatDate(new Date())}
-                    </p>
+                    {/*<p className="text-sm text-gray-500 mt-2">*/}
+                    {/*    Patient Dental Records*/}
+                    {/*</p>*/}
 
                 </div>
 
@@ -287,7 +283,7 @@ const Report = ({ patientDetails = {} }) => {
                         1. Patient Information
                     </h3>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 text-sm">
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-1 text-sm">
 
                         <div className={"flex gap-2"}>
                             <p className="text-gray-500">
@@ -310,12 +306,22 @@ const Report = ({ patientDetails = {} }) => {
                         </div>
 
                         <div className={"flex gap-2"}>
-                        <p className="text-gray-500">
-                                Gender
+                            <p className="text-gray-500">
+                                    Gender
                             </p>
 
                             <p className="font-medium text-gray-900">
                                 {reportPatient?.gender || "-"}
+                            </p>
+                        </div>
+
+                        <div className={"flex gap-2"}>
+                            <p className="text-gray-500">
+                                Report Date:
+                            </p>
+
+                            <p className="font-medium text-gray-900">
+                                {formatDate(new Date())}
                             </p>
                         </div>
 
