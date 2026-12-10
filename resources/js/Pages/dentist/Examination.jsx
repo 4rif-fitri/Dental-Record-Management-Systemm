@@ -19,6 +19,7 @@ import LoadingPage from "@/components/atom/LoadingPage.jsx";
 import MedicineModal from "@/components/modal/MedicineModal";
 import MedicineTab from "@/components/tabs/MedicineTab.jsx";
 import DentalChart3D from "@/components/tabs/DentalChart3D.jsx";
+import Report from "@/components/modal/Report.jsx";
 
 
 const Examination = () => {
@@ -295,6 +296,12 @@ const Examination = () => {
                                 currentTooth={currentTooth}
                             />
                         }
+
+                        {activeTab === "report" && (
+                            <Report
+                                patientDetails={patientDetails}
+                            />
+                        )}
 
                         {activeTab === "medicine" &&
                             <MedicineTab

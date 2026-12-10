@@ -276,5 +276,7 @@ Route::middleware(['auth', 'ajax'])->group(function () {
         });
     });
 
+    Route::get('/patient/{id}/report', [ToothFindingController::class, 'getDentalReport'])->name('getDentalReportByPatientId');
+
 });
 

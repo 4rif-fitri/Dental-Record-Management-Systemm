@@ -454,7 +454,7 @@ const _updateTreatmentModal = ({
                         <div>
 
                             <label className="text-lg font-medium">
-                                Notes
+                                Description
                             </label>
 
                             <textarea

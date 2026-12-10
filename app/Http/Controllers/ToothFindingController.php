@@ -8,6 +8,7 @@ use App\Models\ToothSurface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 use Throwable;
 
 class ToothFindingController extends Controller
@@ -36,6 +37,53 @@ class ToothFindingController extends Controller
 
         return ApiResponse::success(200, $findind)->toJsonResponse();
     }
+
+    public function getDentalReport($id)
+    {
+        try {
+
+            $patient = User::where('id', $id)
+                ->where('role', 'Patient')
+                ->first();
+
+            if (!$patient) {
+                return response()->json([
+                    'status' => 404,
+                    'message' => 'Patient not found',
+                    'data' => null,
+                ], 404);
+            }
+
+            $findings = ToothFinding::with([
+                'tooth',
+                'condition',
+                'procedure',
+                'surfaces.surface',
+                'surfaces.surfaceCondition',
+            ])
+                ->where('patient_id', $id)
+                ->orderBy('created_at', 'asc')
+                ->get();
+
+            return response()->json([
+                'status' => 200,
+                'message' => 'Dental report retrieved successfully',
+                'data' => [
+                    'patient' => $patient,
+                    'findings' => $findings,
+                ],
+            ], 200);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'status' => 500,
+                'message' => 'Failed to retrieve dental report',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
 
     public function getFindingByPatientId($id)
     {
