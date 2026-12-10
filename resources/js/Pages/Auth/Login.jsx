@@ -29,7 +29,7 @@ const Login = () => {
             <form className="grid gap-5" onSubmit={handleSubmit}>
                 <fieldset className="fieldset">
                     <label htmlFor="username" className="fieldset-legend text-sm font-medium text-gray-900">
-                        Email Address / IC / Passport Number
+                        Email Address
                     </label>
 
                     <input type="text" id="username" name="username"
