@@ -14,7 +14,7 @@ class UserController extends Controller
 {
     public function index(){
         if (session('role') === 'patient') {
-            return redirect()->route('patientAppointment');
+            return redirect()->route('patientBookAppointment');
         }else if(session('role') === 'dentist'){
             return redirect()->route('dentistListAppointment');
         }else if(session('role') === 'clinicStaff'){

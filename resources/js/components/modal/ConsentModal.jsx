@@ -13,6 +13,8 @@ const ConsentModal = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [showConsent, setShowConsent] = useState(false);
 
+    if(auth.user.role !== "patient") return
+
     useEffect(() => {
 
         let ignore = false;

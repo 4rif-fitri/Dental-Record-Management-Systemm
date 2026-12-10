@@ -34,20 +34,136 @@ class AppointmentBookingController extends Controller
         return ApiResponse::success("", $response)->toJsonResponse();
     }
 
+    public function generateAppointments(Request $request)
+    {
+        $dentistId = session('id');
+
+        $validated = $request->validate([
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+        ]);
+
+        $startDate = Carbon::parse($validated['start_date'])->startOfDay();
+        $endDate = Carbon::parse($validated['end_date'])->startOfDay();
+
+        // Time slots
+        $timeSlots = [
+            '08:00',
+            '09:00',
+            '10:00',
+            '11:00',
+            '12:00',
+            '13:00',
+            '14:00',
+            '15:00',
+            '16:00',
+        ];
+
+        $created = [];
+        $skipped = [];
+
+        DB::transaction(function () use (
+            $dentistId,
+            $startDate,
+            $endDate,
+            $timeSlots,
+            &$created,
+            &$skipped
+        ) {
+            for (
+                $date = $startDate->copy();
+                $date->lte($endDate);
+                $date->addDay()
+            ) {
+                if (
+                    $date->dayOfWeek === Carbon::SUNDAY ||
+                    $date->dayOfWeek === Carbon::SATURDAY
+                ) {
+                    continue;
+                }
+
+                foreach ($timeSlots as $timeSlot) {
+
+                    $appointment = Appointment::firstOrCreate(
+                        [
+                            'dentist_id' => $dentistId,
+                            'appointment_date' => $date->toDateString(),
+                            'time_slot' => $timeSlot,
+                        ],
+                        [
+                            'status' => 'available',
+                        ]
+                    );
+
+                    if ($appointment->wasRecentlyCreated) {
+                        // Appointment baru berjaya dicipta
+                        $created[] = $appointment;
+                    } else {
+                        // Appointment memang sudah wujud
+                        // Jangan update atau override status
+                        $skipped[] = [
+                            'date' => $date->toDateString(),
+                            'time_slot' => $timeSlot,
+                            'existing_status' => $appointment->status,
+                        ];
+                    }
+                }
+            }
+        });
+
+        return ApiResponse::success(
+            'Appointments generated successfully',
+            [
+                'start_date' => $startDate->toDateString(),
+                'end_date' => $endDate->toDateString(),
+                'total_created' => count($created),
+                'total_skipped' => count($skipped),
+                'created' => $created,
+                'skipped' => $skipped,
+            ]
+        )->toJsonResponse();
+    }
+
     public function createBooking(Request $request)
     {
         $patientId = session('id');
 
+        // Check patient session
+        if (!$patientId) {
+            return response()->json([
+                'status' => 401,
+                'message' => 'Please login first.',
+                'data' => null
+            ], 401);
+        }
+
         $validated = $request->validate([
-            'appointment_id' => ['required', 'integer', 'exists:appointments,id'],
-            'reason' => ['nullable', 'string', 'max:255'],
+            'appointment_id' => [
+                'required',
+                'integer',
+                'exists:appointments,id'
+            ],
+            'reason' => [
+                'nullable',
+                'string',
+                'max:255'
+            ],
         ]);
 
         try {
 
-            $result = DB::transaction(function () use ($validated,$patientId) {
+            $result = DB::transaction(function () use ($validated, $patientId) {
 
-                $appointment = Appointment::where('id',$validated['appointment_id'])
+                DB::table('users')
+                    ->where('id', $patientId)
+                    ->lockForUpdate()
+                    ->first();
+
+
+                $appointment = Appointment::where(
+                    'id',
+                    $validated['appointment_id']
+                )
                     ->lockForUpdate()
                     ->first();
 
@@ -59,12 +175,32 @@ class AppointmentBookingController extends Controller
                 }
 
                 $existingBooking = $appointment->bookings()
-                    ->whereIn('status', ['pending', 'approved'])->exists();
+                    ->whereIn('status', ['pending', 'approved'])
+                    ->exists();
 
                 if ($existingBooking) {
                     return [
                         'conflict' => true,
                         'message' => 'This appointment slot is already booked.'
+                    ];
+                }
+
+                $existingBookingForDay = Appointment::whereDate(
+                    'appointment_date',
+                    $appointment->appointment_date
+                )
+                    ->whereHas('bookings', function ($query) use ($patientId) {
+
+                        $query->where('patient_id', $patientId)
+                            ->whereIn('status', ['pending', 'approved']);
+
+                    })
+                    ->exists();
+
+                if ($existingBookingForDay) {
+                    return [
+                        'conflict' => true,
+                        'message' => 'You already have an appointment booking on this day. Please choose another date.'
                     ];
                 }
 
@@ -78,10 +214,12 @@ class AppointmentBookingController extends Controller
                     'status' => 'booked'
                 ]);
 
+
                 return [
                     'conflict' => false,
                     'booking' => $booking->load('patient', 'appointment')
                 ];
+
             }, 5);
 
             if ($result['conflict']) {
@@ -92,11 +230,12 @@ class AppointmentBookingController extends Controller
                 ], 422);
             }
 
-            // Success
+
             return ApiResponse::success(
                 200,
                 $result['booking']
             )->toJsonResponse();
+
 
         } catch (\Throwable $e) {
 
@@ -144,6 +283,7 @@ class AppointmentBookingController extends Controller
         )->toJsonResponse();
     }
 
+
     public function getWeeklySchedule(Request $request)
     {
         $validated = $request->validate([
@@ -152,11 +292,11 @@ class AppointmentBookingController extends Controller
 
         $dentistId = session('id');
 
+        // Sunday - Friday
         $startDate = Carbon::parse($validated['date'])
-            ->startOfWeek(Carbon::MONDAY);
+            ->startOfWeek(Carbon::SUNDAY);
 
-        $endDate = $startDate->copy()
-            ->endOfWeek(Carbon::SUNDAY);
+        $endDate = $startDate->copy()->addDays(5);
 
         $appointments = Appointment::with([
             'bookings' => function ($query) {
@@ -221,6 +361,7 @@ class AppointmentBookingController extends Controller
                                     'student_staff_id' => $booking->patient->student_staff_id,
                                     'gender' => $booking->patient->gender,
                                     'email' => $booking->patient->email,
+                                    'role' => $booking->patient->role,
                                 ] : null,
 
                             ] : null
@@ -242,6 +383,7 @@ class AppointmentBookingController extends Controller
             $response
         )->toJsonResponse();
     }
+
 
     public function getDailyAppointmentWithStatus(Request $request)
     {

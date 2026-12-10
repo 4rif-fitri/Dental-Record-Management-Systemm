@@ -38,7 +38,7 @@ const AppointmenStatusNone = ({selectedAppointment,handleStatusChange}) => {
                 <span>Change Status</span>
                 <select value={status} className="select bg-white"
                     onChange={(e) => setStatus(e.target.value)}>
-                    <option value="None">None</option>
+                    {/*<option value="None">None</option>*/}
                     <option value="Available">Available</option>
                     <option value="Unavailable">Unavailable</option>
                 </select>
