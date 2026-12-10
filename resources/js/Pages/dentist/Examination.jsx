@@ -30,8 +30,14 @@ const Examination = () => {
         { text: "patient", label: "Patient Details" },
         { text: "condition", label: "Condition" },
         { text: "treatment", label: "Treatment" },
-        { text: "3d", label: "3D" },
-        { text: "medicine", label: "Medicine" },
+        // { text: "3d", label: "3D" },
+        { text: "report", label: "report" },
+        // { text: "medicine", label: "Medicine" },
+    ];
+
+    const conditionTab = [
+        { text: "2D", label: "2D" },
+        { text: "3D", label: "3D" },
     ];
 
     const [activeTab, setActiveTab] = useState(currentRole === "Dentist" ? "patient" : "patient");
@@ -54,6 +60,7 @@ const Examination = () => {
     const [showUpdateToothCondition, setShowUpdateToothCondition] = useState(false)
     const [showAddMedicine, setShowAddMedicine] = useState(false);
     const [selectedMedicine, setSelectedMedicine] = useState(null);
+    const [conditionStatus, setConditionStatus] = useState("2D");
 
 
     const laodToothFinding = async () => {
@@ -233,6 +240,25 @@ const Examination = () => {
                 <div className="mb-2 p-4 flex flex-col gap-2 rounded-lg">
                     <TabsHeader setActiveTab={setActiveTab} linkTabs={linkTabs} activeTab={activeTab} />
 
+                    {activeTab === "condition" && (
+                        <div className="flex gap-2 flex-wrap items-center">
+                            {conditionTab.map((tab) => (
+                                <button
+                                    key={tab.text}
+                                    type="button"
+                                    onClick={() => setConditionStatus(tab.label)}
+                                    className={`btn sm:w-50 w-[48%] ${
+                                        conditionStatus === tab.label
+                                            ? "btn-primary"
+                                            : "bg-white text-black border"
+                                    }`}
+                                >
+                                    {tab.text}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
                     <div className="w-full h-auto bg-white rounded mt-2">
                         {activeTab === "patient" &&
                             <PatientDetails
@@ -241,14 +267,25 @@ const Examination = () => {
                             />
                         }
 
-                        {activeTab === "condition" &&
-                            <_condotionTab
-                                toothFinding={toothFinding}
-                                setShowToothCondition={setShowToothCondition}
-                                setCurrentTooth={setCurrentTooth}
-                                currentTooth={currentTooth}
-                            />
-                        }
+                        {activeTab === "condition" && (
+                            <>
+                                {conditionStatus === "2D" && (
+                                    <_condotionTab
+                                        toothFinding={toothFinding}
+                                        setShowToothCondition={setShowToothCondition}
+                                        setCurrentTooth={setCurrentTooth}
+                                        currentTooth={currentTooth}
+                                    />
+                                )}
+
+                                {conditionStatus === "3D" && (
+                                    <DentalChart3D
+                                        toothFinding={toothFinding}
+                                        onSelect={handleToothSelect}
+                                    />
+                                )}
+                            </>
+                        )}
 
                         {activeTab === "treatment" &&
                             <_treatmentTab
@@ -256,14 +293,6 @@ const Examination = () => {
                                 setShowToothProcedure={setShowToothProcedure}
                                 setCurrentTooth={setCurrentTooth}
                                 currentTooth={currentTooth}
-                            />
-                        }
-
-
-                        {activeTab === "3d" &&
-                            <DentalChart3D
-                                toothFinding={toothFinding}
-                                onSelect={handleToothSelect}
                             />
                         }
 
