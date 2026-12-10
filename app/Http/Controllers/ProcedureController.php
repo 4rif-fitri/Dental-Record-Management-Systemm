@@ -38,6 +38,7 @@ class ProcedureController extends Controller
             'procedure_type' => ['required', 'string', 'max:100'],
             'color' => ['required', 'string', 'max:100'],
             'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'fee' => 'required|numeric|min:0',
         ]);
 
         $procedure = Procedure::create($validated);
@@ -57,6 +58,7 @@ class ProcedureController extends Controller
             'procedure_type' => ['required', 'string', 'max:100'],
             'color' => ['required', 'string', 'max:100'],
             'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'fee' => 'required|numeric|min:0',
         ]);
 
         $procedure = Procedure::findOrFail($id);

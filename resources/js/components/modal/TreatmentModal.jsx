@@ -139,6 +139,33 @@ const TreatmentModal = ({
                         </select>
                     </div>
 
+
+                    {/* TREATMENT FEE */}
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                            Treatment Fee (RM)
+                        </label>
+
+                        <div className="relative">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+            RM
+        </span>
+
+                            <input
+                                type="number"
+                                name="fee"
+                                value={form.fee ?? ""}
+                                onChange={handleChange}
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                                required
+                                className="w-full rounded-lg border border-gray-300 py-2.5 pl-12 pr-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
+                    </div>
+
+
                     {/* COLOR SELECTION */}
                     <div className="space-y-3">
 
@@ -222,42 +249,42 @@ const TreatmentModal = ({
                         </div>
 
                         {/* COLOR PREVIEW */}
-                        <div className="rounded-xl border border-gray-200 p-4">
+                        {/*<div className="rounded-xl border border-gray-200 p-4">*/}
 
-                            <p className="mb-3 text-xs text-gray-500">
-                                Color Preview
-                            </p>
+                        {/*    <p className="mb-3 text-xs text-gray-500">*/}
+                        {/*        Color Preview*/}
+                        {/*    </p>*/}
 
-                            <div className="flex items-center gap-3">
+                        {/*    <div className="flex items-center gap-3">*/}
 
-                                <div
-                                    className="h-14 w-14 rounded-xl shadow-sm"
-                                    style={{
-                                        backgroundColor: validHex
-                                            ? form.color_code
-                                            : "#3B82F6"
-                                    }}
-                                />
+                        {/*        <div*/}
+                        {/*            className="h-14 w-14 rounded-xl shadow-sm"*/}
+                        {/*            style={{*/}
+                        {/*                backgroundColor: validHex*/}
+                        {/*                    ? form.color_code*/}
+                        {/*                    : "#3B82F6"*/}
+                        {/*            }}*/}
+                        {/*        />*/}
 
-                                <div>
-                                    <p className="font-semibold text-gray-800">
-                                        {form.procedure_name || "Treatment"}
-                                    </p>
+                        {/*        <div>*/}
+                        {/*            <p className="font-semibold text-gray-800">*/}
+                        {/*                {form.procedure_name || "Treatment"}*/}
+                        {/*            </p>*/}
 
-                                    <p className="text-xs text-gray-500">
-                                        {validHex
-                                            ? form.color_code
-                                            : "Invalid HEX"}
-                                    </p>
+                        {/*            <p className="text-xs text-gray-500">*/}
+                        {/*                {validHex*/}
+                        {/*                    ? form.color_code*/}
+                        {/*                    : "Invalid HEX"}*/}
+                        {/*            </p>*/}
 
-                                    <p className="text-xs text-gray-500">
-                                        {form.color || "Blue"}
-                                    </p>
-                                </div>
+                        {/*            <p className="text-xs text-gray-500">*/}
+                        {/*                {form.color || "Blue"}*/}
+                        {/*            </p>*/}
+                        {/*        </div>*/}
 
-                            </div>
+                        {/*    </div>*/}
 
-                        </div>
+                        {/*</div>*/}
 
                     </div>
 

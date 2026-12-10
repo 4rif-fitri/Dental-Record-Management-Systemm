@@ -14,7 +14,8 @@ class Procedure extends Model
         'procedure_description',
         'procedure_type',
         'color',
-        'color_code'
+        'color_code',
+        'fee',
     ];
 
     public function findings()

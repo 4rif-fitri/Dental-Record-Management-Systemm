@@ -130,38 +130,38 @@ const ToothConditionModal = ({
 
                         </div>
 
-                        <div className="border border-gray-200 rounded-lg p-4">
+                        {/*<div className="border border-gray-200 rounded-lg p-4">*/}
 
-                            <p className="text-xs text-gray-500 mb-3">
-                                Color Preview
-                            </p>
+                        {/*    <p className="text-xs text-gray-500 mb-3">*/}
+                        {/*        Color Preview*/}
+                        {/*    </p>*/}
 
-                            <div className="flex items-center gap-3">
+                        {/*    <div className="flex items-center gap-3">*/}
 
-                                <div
-                                    className="w-12 h-12 rounded-lg border border-gray-200"
-                                    style={{
-                                        backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(form.color_code)
-                                            ? form.color_code
-                                            : "#FFFFFF"
-                                    }}
-                                />
+                        {/*        <div*/}
+                        {/*            className="w-12 h-12 rounded-lg border border-gray-200"*/}
+                        {/*            style={{*/}
+                        {/*                backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(form.color_code)*/}
+                        {/*                    ? form.color_code*/}
+                        {/*                    : "#FFFFFF"*/}
+                        {/*            }}*/}
+                        {/*        />*/}
 
-                                <div>
+                        {/*        <div>*/}
 
-                                    <p className="font-semibold text-gray-800 text-sm">
-                                        {form.condition_name || "Condition Name"}
-                                    </p>
+                        {/*            <p className="font-semibold text-gray-800 text-sm">*/}
+                        {/*                {form.condition_name || "Condition Name"}*/}
+                        {/*            </p>*/}
 
-                                    <p className="text-xs text-gray-500 font-mono">
-                                        {form.color_code}
-                                    </p>
+                        {/*            <p className="text-xs text-gray-500 font-mono">*/}
+                        {/*                {form.color_code}*/}
+                        {/*            </p>*/}
 
-                                </div>
+                        {/*        </div>*/}
 
-                            </div>
+                        {/*    </div>*/}
 
-                        </div>
+                        {/*</div>*/}
 
                     </div>
 

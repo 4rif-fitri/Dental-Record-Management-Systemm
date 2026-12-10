@@ -19,6 +19,7 @@ const initialForm = {
     procedure_type: "Restorative",
     color: "Blue",
     color_code: "#3B82F6",
+    fee: 0,
 };
 
 const procedureTypes = [
@@ -147,10 +148,10 @@ const Treatments = () => {
             procedure_type: procedure.procedure_type || "Restorative",
             color: procedure.color || "Blue",
             color_code: procedure.color_code || "#3B82F6",
+            fee: procedure.fee ?? 0,
         });
 
         setShowModal(true);
-
     };
 
     // CLOSE MODAL
@@ -187,6 +188,7 @@ const Treatments = () => {
                 procedure_code: form.procedure_code.trim(),
                 procedure_name: form.procedure_name.trim(),
                 color_code: form.color_code.toUpperCase(),
+                fee: Number(form.fee || 0),
             };
 
             const isUpdate = Boolean(selectedProcedure);
@@ -345,16 +347,15 @@ const Treatments = () => {
                     <table className="w-full text-left text-sm">
 
                         <thead className="bg-gray-50 text-xs uppercase text-gray-600">
-
-                        <tr>
-                            <th className="px-5 py-4">No.</th>
-                            <th className="px-5 py-4">Treatment Code</th>
-                            <th className="px-5 py-4">Treatment Name</th>
-                            <th className="px-5 py-4">Type</th>
-                            <th className="px-5 py-4">Color</th>
-                            <th className="px-5 py-4 text-center">Actions</th>
-                        </tr>
-
+                            <tr>
+                                <th className="px-5 py-4">No.</th>
+                                <th className="px-5 py-4">Color</th>
+                                <th className="px-5 py-4">Treatment Code</th>
+                                <th className="px-5 py-4">Treatment Name</th>
+                                <th className="px-5 py-4">Type</th>
+                                <th className="px-5 py-4">Fee (RM)</th>
+                                <th className="px-5 py-4 text-center">Actions</th>
+                            </tr>
                         </thead>
 
                         <tbody className="divide-y divide-gray-100">
