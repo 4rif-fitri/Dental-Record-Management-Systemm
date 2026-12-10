@@ -13,7 +13,7 @@ import _treatmentModal from "@/components/_exam/_modal/_treatmentModal.jsx";
 import _updateTreatmentModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
 import _conditionModal from "@/components/_exam/_modal/_conditionModal.jsx";
 import Condition from "@/components/tabs/Condition.jsx";
-import _updateConditionModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
+import _updateConditionModal from "@/components/_exam/_modal/_updateConditionModal.jsx";
 import PenandaWarna from "@/components/molecules/Examination/PenandaWarna.jsx";
 import LoadingPage from "@/components/atom/LoadingPage.jsx";
 import MedicineModal from "@/components/modal/MedicineModal";

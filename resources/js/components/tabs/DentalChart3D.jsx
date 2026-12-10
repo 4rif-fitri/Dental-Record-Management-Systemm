@@ -14,10 +14,6 @@ const toothModels = import.meta.glob("../../assets/*.glb", {
     import: "default",
 });
 
-// ========================================
-// TOOTH NAME
-// ========================================
-
 const getToothName = (number) => {
     const digit = Number(String(number).slice(-1));
     const quadrant = Number(String(number)[0]);
@@ -61,10 +57,6 @@ const getToothName = (number) => {
     return `${positions[quadrant]} ${name || "Tooth"}`;
 };
 
-// ========================================
-// GET FINDING LABEL
-// ========================================
-
 const getFindingLabel = (finding) => {
     return (
         finding?.procedure?.procedure_name ||
@@ -73,10 +65,6 @@ const getFindingLabel = (finding) => {
     );
 };
 
-// ========================================
-// GET FINDING COLOR
-// ========================================
-
 const getFindingColor = (finding) => {
     return (
         finding?.procedure?.color_code ||
@@ -84,10 +72,6 @@ const getFindingColor = (finding) => {
         "#94a3b8"
     );
 };
-
-// ========================================
-// CAMERA FOCUS
-// ========================================
 
 const CameraFocus = ({ controlsRef, focusPoint }) => {
     const { camera } = useThree();
@@ -131,10 +115,6 @@ const CameraFocus = ({ controlsRef, focusPoint }) => {
     return null;
 };
 
-// ========================================
-// PERMANENT TEETH
-// ========================================
-
 const permanentTeeth = [
     18, 17, 16, 15, 14, 13, 12, 11,
     21, 22, 23, 24, 25, 26, 27, 28,
@@ -144,10 +124,6 @@ const permanentTeeth = [
     number,
     model: toothModels[`../../assets/${number}.glb`],
 }));
-
-// ========================================
-// PRIMARY TEETH
-// ========================================
 
 const primaryTeeth = [
     55, 54, 53, 52, 51,
@@ -159,38 +135,22 @@ const primaryTeeth = [
     model: toothModels[`../../assets/${number}.glb`],
 }));
 
-// ========================================
-// MAIN COMPONENT
-// ========================================
-
 const DentalChart3D = ({ toothFinding = [] }) => {
 
     const [selectedJaw, setSelectedJaw] = useState("all");
     const [selectedDentition, setSelectedDentition] = useState("permanent");
-
     const [selectedTooth, setSelectedTooth] = useState(null);
     const [focusPoint, setFocusPoint] = useState(null);
-
     const controlsRef = useRef();
-
     const [hoveredTooth, setHoveredTooth] = useState(null);
     const [clickedToothInfo, setClickedToothInfo] = useState(null);
-
     const displayedTooth = hoveredTooth || clickedToothInfo;
-
-    // ========================================
-    // FINDINGS
-    // ========================================
 
     const findingsData = useMemo(() => {
         return Array.isArray(toothFinding)
-            ? toothFinding
-            : [];
+            ? toothFinding.filter(finding => finding.type === "Condition") : [];
     }, [toothFinding]);
 
-    // ========================================
-    // SORT FINDINGS
-    // ========================================
 
     const sortLatest = (findings) => {
         return [...findings].sort((a, b) => {
@@ -201,10 +161,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
         });
     };
 
-    // ========================================
-    // GET TOOTH FINDINGS
-    // ========================================
-
     const getToothFindings = (toothNumber) => {
         return sortLatest(
             findingsData.filter(finding =>
@@ -213,10 +169,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
         );
     };
 
-    // ========================================
-    // GET SURFACE ID
-    // ========================================
-
     const getSurfaceId = (surface) => {
         return Number(
             surface.pivot?.surface_id ??
@@ -224,10 +176,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
             surface.id
         );
     };
-
-    // ========================================
-    // BUILD SURFACE MAP
-    // ========================================
 
     const buildSurfaceMap = (findings) => {
 
@@ -241,48 +189,23 @@ const DentalChart3D = ({ toothFinding = [] }) => {
 
                 if (!Number.isFinite(surfaceId)) return;
 
-                // Latest finding for this surface wins
                 if (!surfaceMap.has(surfaceId)) {
 
-                    const surfaceCondition =
-                        surface.surface_condition || null;
-
-                    const conditionName =
-                        surfaceCondition?.condition_name ||
-                        getFindingLabel(finding);
-
-                    const colorCode =
-                        surfaceCondition?.color_code ||
-                        getFindingColor(finding);
+                    const surfaceCondition = surface.surface_condition || null;
+                    const conditionName = surfaceCondition?.condition_name || getFindingLabel(finding);
+                    const colorCode = surfaceCondition?.color_code || getFindingColor(finding);
 
                     surfaceMap.set(surfaceId, {
-
                         surface_id: surfaceId,
-
-                        surface_name:
-                            surface.surface?.surface_name ||
-                            surface.surface_name ||
-                            "Unknown",
-
-                        surface_condition_id:
-                            surface.surface_condition_id ?? null,
-
+                        surface_name: surface.surface?.surface_name || surface.surface_name || "Unknown",
+                        surface_condition_id: surface.surface_condition_id ?? null,
                         surface_condition: surfaceCondition,
-
-                        // Finding linked to this surface
                         finding_id: finding.id,
-
                         condition: finding.condition || null,
-
                         procedure: finding.procedure || null,
-
-                        // Display values
                         condition_name: conditionName,
-
                         color_code: colorCode,
-
                         finding_type: finding.type,
-
                     });
                 }
             });
@@ -291,15 +214,10 @@ const DentalChart3D = ({ toothFinding = [] }) => {
         return Array.from(surfaceMap.values());
     };
 
-    // ========================================
-    // RENDER TOOTH
-    // ========================================
-
     const renderTooth = (tooth) => {
 
         const findings = getToothFindings(tooth.number);
 
-        // Separate Condition and Treatment
         const conditionFindings = findings.filter(
             finding => finding.type === "Condition"
         );
@@ -308,13 +226,10 @@ const DentalChart3D = ({ toothFinding = [] }) => {
             finding => finding.type === "Treatment"
         );
 
-        // Latest main condition
         const latestCondition = conditionFindings[0] || null;
 
-        // Latest treatment
         const latestTreatment = treatmentFindings[0] || null;
 
-        // Build surface data from all findings
         const selectedSurfaces = buildSurfaceMap(findings);
 
         if (!tooth.model) {
@@ -367,20 +282,12 @@ const DentalChart3D = ({ toothFinding = [] }) => {
         );
     };
 
-    // ========================================
-    // SELECT DENTITION
-    // ========================================
-
     const selectedTeeth =
         selectedDentition === "primary"
             ? primaryTeeth
             : selectedDentition === "permanent"
                 ? permanentTeeth
                 : [...permanentTeeth, ...primaryTeeth];
-
-    // ========================================
-    // FILTER JAW
-    // ========================================
 
     const filteredTeeth = selectedTeeth.filter(tooth => {
 
@@ -404,9 +311,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
         selectedDentition === "permanent" ||
         selectedDentition === "all";
 
-    // ========================================
-    // RENDER
-    // ========================================
 
     return (
         <>
@@ -642,7 +546,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                     >
                         <option value="primary">Primary</option>
                         <option value="permanent">Permanent</option>
-                        <option value="all">All</option>
                     </select>
 
                 </div>
