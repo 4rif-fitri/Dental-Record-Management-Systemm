@@ -1,39 +1,44 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import MainLayout from "../../layout/mainLayout";
-import {route} from "ziggy-js";
+import { route } from "ziggy-js";
 import api from "@/lib/axios.js";
-import {usePage} from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
+
 import PageTitle from "@/components/atom/PageTitle";
 import TabsHeader from "@/components/molecules/Examination/TabsHeader.jsx";
 import PatientDetails from "@/components/tabs/PatientDetailsTab.jsx";
+
 import _condotionTab from "@/components/_exam/_tabs/_condotionTab.jsx";
 import _treatmentTab from "@/components/_exam/_tabs/_treatmentTab.jsx";
+
 import Tretment from "@/components/tabs/TretmentTab";
+import Condition from "@/components/tabs/Condition.jsx";
+
 import _treatmentModal from "@/components/_exam/_modal/_treatmentModal.jsx";
 import _updateTreatmentModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
 import _conditionModal from "@/components/_exam/_modal/_conditionModal.jsx";
-import Condition from "@/components/tabs/Condition.jsx";
 import _updateConditionModal from "@/components/_exam/_modal/_updateConditionModal.jsx";
+
 import PenandaWarna from "@/components/molecules/Examination/PenandaWarna.jsx";
 import LoadingPage from "@/components/atom/LoadingPage.jsx";
+
 import MedicineModal from "@/components/modal/MedicineModal";
 import MedicineTab from "@/components/tabs/MedicineTab.jsx";
+
 import DentalChart3D from "@/components/tabs/DentalChart3D.jsx";
 import Report from "@/components/modal/Report.jsx";
 
+import "./examination-print.css";
 
 const Examination = () => {
-
     const { auth } = usePage().props;
     const currentRole = auth?.user?.role;
 
-    let linkTabs = [
+    const linkTabs = [
         { text: "patient", label: "Patient Details" },
         { text: "condition", label: "Condition" },
         { text: "treatment", label: "Treatment" },
-        // { text: "3d", label: "3D" },
         { text: "report", label: "Report" },
-        // { text: "medicine", label: "Medicine" },
     ];
 
     const conditionTab = [
@@ -41,67 +46,85 @@ const Examination = () => {
         { text: "3D", label: "3D" },
     ];
 
-    const [activeTab, setActiveTab] = useState(currentRole === "Dentist" ? "patient" : "patient");
+    const [activeTab, setActiveTab] = useState(
+        currentRole === "Dentist" ? "patient" : "patient",
+    );
+
     const [patientDetails, setPatientDetails] = useState("");
     const [isLoading, setIsLoading] = useState(true);
+
     const isSigned = Boolean(patientDetails?.consent_sign_url);
+
     const [toothFinding, setToothFinding] = useState([]);
-    const [showUpdateToothProcedure, setShowUpdateToothProcedure] = useState(false);
+
+    const [showUpdateToothProcedure, setShowUpdateToothProcedure] =
+        useState(false);
+
     const [currentToothFinding, setCurrentToothFinding] = useState(null);
+
     const [showToothProcedure, setShowToothProcedure] = useState(false);
     const [currentTooth, setCurrentTooth] = useState(null);
+
     const [conditions, setConditions] = useState([]);
     const [treatment, setTreatment] = useState([]);
     const [surfaces, setSurfaces] = useState([]);
-    const [surfaceCondition, setSurfaceCondition] = useState([])
+    const [surfaceCondition, setSurfaceCondition] = useState([]);
+
     const [medicines, setMedicines] = useState([]);
     const [tooth, setTooth] = useState([]);
-    const [examinationMedicine, setExaminationMedicine] = useState([])
-    const [showToothCondition,setShowToothCondition] = useState(false)
-    const [showUpdateToothCondition, setShowUpdateToothCondition] = useState(false)
+    const [examinationMedicine, setExaminationMedicine] = useState([]);
+
+    const [showToothCondition, setShowToothCondition] = useState(false);
+    const [showUpdateToothCondition, setShowUpdateToothCondition] =
+        useState(false);
+
     const [showAddMedicine, setShowAddMedicine] = useState(false);
     const [selectedMedicine, setSelectedMedicine] = useState(null);
+
     const [conditionStatus, setConditionStatus] = useState("2D");
 
+    // PRINT EXAMINATION
+    const handlePrint = () => {
+        window.print();
+    };
 
+    // LOAD TOOTH FINDING
     const laodToothFinding = async () => {
         try {
-            const id = window.location.pathname.split('/').pop();
+            const id = window.location.pathname.split("/").pop();
 
             const response = await api.get(
-                route("getFindingByPatientId", { id })
+                route("getFindingByPatientId", { id }),
             );
 
             setToothFinding(response.data);
-
         } catch (error) {
             console.log(error);
         }
-    }
+    };
 
+    // LOAD EXAMINATION MEDICINE
     const getExaminationMedicine = async () => {
         try {
-            const id = window.location.pathname.split('/').pop();
+            const id = window.location.pathname.split("/").pop();
 
             const response = await api.get(
-                route('getExaminationMedicineByPatientId', { id })
+                route("getExaminationMedicineByPatientId", { id }),
             );
 
             setExaminationMedicine(response.data ?? []);
-
         } catch (error) {
             console.error(
                 "Error loading medicine:",
-                error.response?.data || error.message
+                error.response?.data || error.message,
             );
         }
     };
 
-
+    // SELECT TOOTH FOR TREATMENT
     const handleToothSelect = (toothNumber) => {
-
-        const selectedTooth = tooth.find(item =>
-            String(item.tooth_number) === String(toothNumber)
+        const selectedTooth = tooth.find(
+            (item) => String(item.tooth_number) === String(toothNumber),
         );
 
         if (!selectedTooth) {
@@ -113,11 +136,12 @@ const Examination = () => {
         setShowToothProcedure(true);
     };
 
+    // FETCH ALL EXAMINATION DATA
     const fetchData = async () => {
         try {
             setIsLoading(true);
 
-            const id = window.location.pathname.split('/').pop();
+            const id = window.location.pathname.split("/").pop();
 
             const [
                 patientResponse,
@@ -129,20 +153,16 @@ const Examination = () => {
                 toothResponse,
                 examinationMedicineResponse,
                 surfaceConditionResponse,
-
-
             ] = await Promise.all([
-
-                api.get(route('getPatientById', { id })),
-                api.get(route('getAllCondition')),
-                api.get(route('getAllProcedure')),
-                api.get(route('getAllSurface')),
-                api.get(route('getAllMedicine')),
-                api.get(route('getFindingByPatientId', { id })),
-                api.get(route('getAllTooth')),
-                api.get(route('getExaminationMedicineByPatientId', { id })),
-                api.get(route('getAllSurfaceCondition')),
-
+                api.get(route("getPatientById", { id })),
+                api.get(route("getAllCondition")),
+                api.get(route("getAllProcedure")),
+                api.get(route("getAllSurface")),
+                api.get(route("getAllMedicine")),
+                api.get(route("getFindingByPatientId", { id })),
+                api.get(route("getAllTooth")),
+                api.get(route("getExaminationMedicineByPatientId", { id })),
+                api.get(route("getAllSurfaceCondition")),
             ]);
 
             setPatientDetails(patientResponse.data);
@@ -153,17 +173,12 @@ const Examination = () => {
             setToothFinding(toothFindingResponse.data);
             setTooth(toothResponse.data);
             setExaminationMedicine(examinationMedicineResponse.data ?? []);
-            setSurfaceCondition(surfaceConditionResponse.data)
-
-            console.log({conditions})
-            console.log({treatment})
+            setSurfaceCondition(surfaceConditionResponse.data);
         } catch (error) {
-
             console.error(
                 "Error fetching examination data:",
-                error.response?.data || error.message
+                error.response?.data || error.message,
             );
-
         } finally {
             setIsLoading(false);
         }
@@ -175,10 +190,10 @@ const Examination = () => {
 
     return (
         <MainLayout>
-
             {isLoading && <LoadingPage />}
 
-            {showAddMedicine &&
+            {/* MEDICINE MODAL */}
+            {showAddMedicine && (
                 <MedicineModal
                     medicines={medicines}
                     setShowAddMedicine={setShowAddMedicine}
@@ -186,8 +201,9 @@ const Examination = () => {
                     getExaminationMedicine={getExaminationMedicine}
                     selectedMedicine={selectedMedicine}
                 />
-            }
+            )}
 
+            {/* TREATMENT MODAL */}
             {showToothProcedure && (
                 <_treatmentModal
                     setShowToothProcedure={setShowToothProcedure}
@@ -202,9 +218,10 @@ const Examination = () => {
                 />
             )}
 
+            {/* UPDATE TREATMENT MODAL */}
             {showUpdateToothProcedure && (
                 <_updateTreatmentModal
-                    setShowUpdateToothProcedure ={setShowUpdateToothProcedure }
+                    setShowUpdateToothProcedure={setShowUpdateToothProcedure}
                     currentToothFinding={currentToothFinding}
                     conditions={conditions}
                     treatment={treatment}
@@ -213,6 +230,7 @@ const Examination = () => {
                 />
             )}
 
+            {/* CONDITION MODAL */}
             {showToothCondition && (
                 <_conditionModal
                     laodToothFinding={laodToothFinding}
@@ -225,6 +243,7 @@ const Examination = () => {
                 />
             )}
 
+            {/* UPDATE CONDITION MODAL */}
             {showUpdateToothCondition && (
                 <_updateConditionModal
                     setShowUpdateToothCondition={setShowUpdateToothCondition}
@@ -235,19 +254,43 @@ const Examination = () => {
                 />
             )}
 
-            <div className="w-full h-auto rounded-xl border border-gray-300 bg-white p-3 sm:p-4 text-black">
-                <PageTitle title={"Patients Examination"}/>
+            {/* PRINT AREA */}
+            <div className="w-full h-auto rounded-xl border border-gray-300 bg-white p-3 sm:p-4 text-black print-container">
+                {/* PAGE TITLE + PRINT BUTTON */}
+                <div className="flex justify-between items-center examination-heading">
+                    <PageTitle title={"Patients Examination"} />
+{/*
+                    <button
+                        type="button"
+                        onClick={handlePrint}
+                        className="btn btn-primary no-print"
+                    >
+                        <i className="fa-solid fa-print mr-2"></i>
+                        Print Examination
+                    </button> */}
+
+                </div>
 
                 <div className="mb-2 p-4 flex flex-col gap-2 rounded-lg">
-                    <TabsHeader setActiveTab={setActiveTab} linkTabs={linkTabs} activeTab={activeTab} />
+                    {/* MAIN TABS */}
+                    <div className="no-print">
+                        <TabsHeader
+                            setActiveTab={setActiveTab}
+                            linkTabs={linkTabs}
+                            activeTab={activeTab}
+                        />
+                    </div>
 
+                    {/* CONDITION 2D / 3D SELECTOR */}
                     {activeTab === "condition" && (
-                        <div className="grid grid-cols-2 items-center mb-8">
+                        <div className="grid grid-cols-2 items-center mb-8 no-print">
                             {conditionTab.map((tab) => (
                                 <button
                                     key={tab.text}
                                     type="button"
-                                    onClick={() => setConditionStatus(tab.label)}
+                                    onClick={() =>
+                                        setConditionStatus(tab.label)
+                                    }
                                     className={`btn w-full border border-1 ${
                                         conditionStatus === tab.label
                                             ? "btn-primary"
@@ -260,96 +303,108 @@ const Examination = () => {
                         </div>
                     )}
 
-                    <div className="w-full h-auto bg-white rounded mt-2">
-                        {activeTab === "patient" &&
+                    {/* TAB CONTENT */}
+                    <div className="w-full h-auto bg-white rounded mt-2 print-tab-content">
+                        {/* PATIENT DETAILS */}
+                        {activeTab === "patient" && (
                             <PatientDetails
                                 patientDetails={patientDetails}
                                 isSigned={isSigned}
                             />
-                        }
+                        )}
 
+                        {/* CONDITION */}
                         {activeTab === "condition" && (
                             <>
                                 {conditionStatus === "2D" && (
-                                    <_condotionTab
-                                        toothFinding={toothFinding}
-                                        setShowToothCondition={setShowToothCondition}
-                                        setCurrentTooth={setCurrentTooth}
-                                        currentTooth={currentTooth}
-                                    />
+                                    <div className="condition-print-content">
+                                        <_condotionTab
+                                            toothFinding={toothFinding}
+                                            setShowToothCondition={
+                                                setShowToothCondition
+                                            }
+                                            setCurrentTooth={setCurrentTooth}
+                                            currentTooth={currentTooth}
+                                        />
+                                    </div>
                                 )}
 
                                 {conditionStatus === "3D" && (
-                                    <DentalChart3D
-                                        toothFinding={toothFinding}
-                                        onSelect={handleToothSelect}
-                                    />
+                                    <div className="condition-print-content">
+                                        <DentalChart3D
+                                            toothFinding={toothFinding}
+                                            onSelect={handleToothSelect}
+                                        />
+                                    </div>
                                 )}
                             </>
                         )}
 
-                        {activeTab === "treatment" &&
+                        {/* TREATMENT */}
+                        {activeTab === "treatment" && (
                             <_treatmentTab
                                 toothFinding={toothFinding}
                                 setShowToothProcedure={setShowToothProcedure}
                                 setCurrentTooth={setCurrentTooth}
                                 currentTooth={currentTooth}
                             />
-                        }
-
-                        {activeTab === "report" && (
-                            <Report
-                                patientDetails={patientDetails}
-                            />
                         )}
 
-                        {activeTab === "medicine" &&
+                        {/* REPORT */}
+                        {activeTab === "report" && (
+                            <Report patientDetails={patientDetails} />
+                        )}
+
+                        {/* MEDICINE */}
+                        {activeTab === "medicine" && (
                             <MedicineTab
                                 examinationMedicine={examinationMedicine}
                                 setShowAddMedicine={setShowAddMedicine}
                                 setSelectedMedicine={setSelectedMedicine}
                                 getExaminationMedicine={getExaminationMedicine}
                             />
-                        }
-
+                        )}
                     </div>
-
                 </div>
 
+                {/* TREATMENT RECORDS */}
                 {activeTab === "treatment" && (
                     <>
-                        <PenandaWarna
-                            treatment={treatment}
-                            type="treatment"
-                        />
+                        <PenandaWarna treatment={treatment} type="treatment" />
 
-                    <Tretment
-                        toothFinding={toothFinding}
-                        laodToothFinding={laodToothFinding}
-                        setShowUpdateToothProcedure={setShowUpdateToothProcedure}
-                        setCurrentToothFinding={setCurrentToothFinding}
-                    />
-                    </>
-                    )
-                }
-
-                {activeTab === "condition" && (
-                    <>
-                        <PenandaWarna
-                            conditions={conditions}
-                            type="condition"
-                        />
-
-                        <Condition
+                        <Tretment
                             toothFinding={toothFinding}
                             laodToothFinding={laodToothFinding}
-                            setShowUpdateToothCondition={setShowUpdateToothCondition}
+                            setShowUpdateToothProcedure={
+                                setShowUpdateToothProcedure
+                            }
                             setCurrentToothFinding={setCurrentToothFinding}
                         />
                     </>
-                    )
-                }
+                )}
 
+                {/* CONDITION LEGEND + RECORDS */}
+                {activeTab === "condition" && (
+                    <>
+                        <div className="condition-legend-print">
+                            <PenandaWarna
+                                conditions={conditions}
+                                type="condition"
+                            />
+                        </div>
+
+                        <div className="condition-record-print">
+                            <Condition
+                                toothFinding={toothFinding}
+                                laodToothFinding={laodToothFinding}
+                                setShowUpdateToothCondition={
+                                    setShowUpdateToothCondition
+                                }
+                                setCurrentToothFinding={setCurrentToothFinding}
+                            />
+                        </div>
+                    </>
+                )}
             </div>
         </MainLayout>
     );

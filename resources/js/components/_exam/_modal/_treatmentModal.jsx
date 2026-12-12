@@ -96,7 +96,9 @@ const _treatmentModal = ({
             setIsSubmitting(true);
 
             await api.post("/toothFinding/store", jsonData);
-            setShowToothProcedure(false)
+
+            handleCloseModal()
+
             await Swal.fire({
                 icon: "success",
                 title: "Success",

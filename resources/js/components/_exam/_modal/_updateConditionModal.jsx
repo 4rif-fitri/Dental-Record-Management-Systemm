@@ -103,6 +103,8 @@ const _updateConditionModal = ({
     // Delete condition finding
     const handleDelete = async () => {
 
+        handleCloseModal();
+
         const result = await Swal.fire({
             icon: "warning",
             title: "Delete Condition?",
@@ -196,7 +198,7 @@ const _updateConditionModal = ({
                 ),
             };
 
-            console.log("Update condition payload:", jsonData);
+            handleCloseModal();
 
             await api.put(
                 route("updateFinding", {
@@ -204,8 +206,6 @@ const _updateConditionModal = ({
                 }),
                 jsonData
             );
-
-            handleCloseModal();
 
             await Swal.fire({
                 icon: "success",

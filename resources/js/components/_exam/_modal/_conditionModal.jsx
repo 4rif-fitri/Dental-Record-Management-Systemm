@@ -109,15 +109,16 @@ const _conditionModal = ({
 
             await api.post("/toothFinding/store", jsonData);
 
+            handleCloseModal()
+
             await Swal.fire({
                 icon: "success",
                 title: "Success",
                 text: "Condition saved successfully!",
             });
 
-            await laodToothFinding();
 
-            handleCloseModal();
+            await laodToothFinding();
 
         } catch (error) {
 

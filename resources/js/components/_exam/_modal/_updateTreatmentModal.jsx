@@ -128,6 +128,8 @@ const _updateTreatmentModal = ({
                 })
             );
 
+            handleCloseModal();
+
             await Swal.fire({
                 icon: "success",
                 title: "Deleted!",
@@ -135,8 +137,6 @@ const _updateTreatmentModal = ({
             });
 
             await laodToothFinding?.();
-
-            handleCloseModal();
 
         } catch (error) {
 
@@ -219,8 +219,6 @@ const _updateTreatmentModal = ({
             });
 
             await laodToothFinding?.();
-
-            handleCloseModal();
 
         } catch (error) {
 
