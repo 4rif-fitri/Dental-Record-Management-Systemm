@@ -1,7 +1,8 @@
+
 import React, { useState } from "react";
 import { router, usePage } from "@inertiajs/react";
+import { route } from "ziggy-js";
 import AuthLayout from "@/layout/AuthLayout.jsx";
-
 import api from "@/lib/axios.js";
 
 const VerifyPin = () => {
@@ -31,7 +32,10 @@ const VerifyPin = () => {
             });
 
         } catch (err) {
-            setError(err.response?.data?.message || "Invalid PIN. Please try again.");
+            setError(
+                err.response?.data?.message ||
+                "Invalid PIN. Please try again."
+            );
         } finally {
             setLoading(false);
         }
@@ -39,51 +43,86 @@ const VerifyPin = () => {
 
     return (
         <AuthLayout>
-            <div className="w-full max-w-md mx-auto">
-                <div className=" mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">
-                        Verify Your PIN
+            <div className="w-full">
+
+                {/* Heading */}
+                <div className="mb-6">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+                        Verify your PIN
                     </h1>
-                    <p className="text-gray-500 mt-2">
+
+                    <p className="text-sm text-gray-500 mt-1">
                         Enter the 6-digit PIN sent to:
                     </p>
-                    <p className="font-semibold text-gray-800 mt-1">
+
+                    <p className="text-sm font-semibold text-black mt-1 break-all">
                         {email}
                     </p>
                 </div>
 
+                {/* Error */}
                 {error && (
-                    <div className="alert alert-danger mb-4">
-                        {error}
+                    <div className="border border-black bg-red-50 px-3 py-2.5 mb-4">
+                        <p className="text-sm text-red-600">
+                            {error}
+                        </p>
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
-                    <div className="mb-4">
-                        <label className="block mb-2 font-medium">
+                {/* Form */}
+                <form onSubmit={handleSubmit} className="space-y-5">
+
+                    {/* PIN */}
+                    <div>
+                        <label
+                            htmlFor="pin"
+                            className="block text-sm font-medium text-black mb-1.5"
+                        >
                             Verification PIN
                         </label>
 
-                        <input type="text" inputMode="numeric" required
-                            maxLength={6} className="form-control w-full  tracking-[0.5em] text-xl p-2"
-                            placeholder="000000" value={pin}
+                        <input
+                            type="text"
+                            id="pin"
+                            name="pin"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
+                            required
+                            placeholder="000000"
+                            value={pin}
                             onChange={(e) =>
-                                setPin(e.target.value.replace(/\D/g, "").slice(0, 6))
+                                setPin(
+                                    e.target.value
+                                        .replace(/\D/g, "")
+                                        .slice(0, 6)
+                                )
                             }
+                            className="w-full h-[48px] border border-black bg-white px-3 text-center text-xl font-bold tracking-[0.5em] text-black placeholder:text-gray-300 outline-none focus:ring-1 focus:ring-black"
                         />
                     </div>
 
-                    <button type="submit" disabled={loading || pin.length !== 6}
-                        className="btn btn-primary w-full">
+                    {/* Verify Button */}
+                    <button
+                        type="submit"
+                        disabled={loading || pin.length !== 6}
+                        className="w-full h-[45px] bg-[#c5f36a] border border-black text-black text-sm font-semibold hover:bg-[#b3e653] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
                         {loading ? "Verifying..." : "Verify PIN"}
                     </button>
+
                 </form>
 
-                <div className=" mt-6">
-                    <a href={route("password.forgot.page")} className="btn bg-neutral w-full text-white rounded-xl">
+                {/* Back */}
+                <div className="border-t border-black mt-5 pt-4">
+                    <a
+                        href={route("password.forgot.page")}
+                        className="flex items-center justify-center text-sm text-gray-600 hover:text-black transition"
+                    >
                         Back
                     </a>
                 </div>
+
             </div>
         </AuthLayout>
     );
