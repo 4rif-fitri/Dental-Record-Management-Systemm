@@ -7,12 +7,11 @@ const ContentTreatment = ({
                               handleEdit,
                               handleDelete
                           }) => {
-
     return (
-        <tr className="transition hover:bg-gray-50">
+        <tr className="border-b border-black/20 transition hover:bg-[#f1f0f5]">
 
             {/* NUMBER */}
-            <td className="px-5 py-4 text-gray-500">
+            <td className="px-5 py-4 font-semibold text-gray-600">
                 {index + 1}
             </td>
 
@@ -20,7 +19,7 @@ const ContentTreatment = ({
             <td className="px-5 py-4">
                 <div className="flex items-center gap-2">
                     <div
-                        className="h-9 w-9 rounded-lg border border-gray-200 shadow-sm"
+                        className="h-9 w-9 border border-black shadow-[2px_2px_0px_#000]"
                         style={{
                             backgroundColor: procedure.color_code || "#3B82F6"
                         }}
@@ -30,28 +29,28 @@ const ContentTreatment = ({
 
             {/* PROCEDURE CODE */}
             <td className="px-5 py-4">
-                <span className="font-mono text-xs font-medium text-gray-600">
+                <span className="font-mono text-xs font-bold text-gray-700">
                     {procedure.procedure_code}
                 </span>
             </td>
 
             {/* PROCEDURE NAME */}
             <td className="px-5 py-4">
-                <span className="font-medium text-gray-800">
+                <span className="font-bold text-black">
                     {procedure.procedure_name}
                 </span>
             </td>
 
             {/* TYPE */}
             <td className="px-5 py-4">
-                <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                <span className="border border-black bg-[#f1f0f5] px-2.5 py-1 text-xs font-bold text-black">
                     {procedure.procedure_type}
                 </span>
             </td>
 
             {/* FEE */}
             <td className="px-5 py-4">
-                <span className="font-semibold text-green-700">
+                <span className="font-bold text-black">
                     RM {Number(procedure.fee ?? 0).toFixed(2)}
                 </span>
             </td>
@@ -63,7 +62,7 @@ const ContentTreatment = ({
                     <button
                         type="button"
                         onClick={() => handleEdit(procedure)}
-                        className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-100"
+                        className="border border-black bg-[#c5f36a] px-3 py-1.5 text-xs font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                     >
                         Edit
                     </button>
@@ -71,7 +70,7 @@ const ContentTreatment = ({
                     <button
                         type="button"
                         onClick={() => handleDelete(procedure)}
-                        className="rounded-md bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                        className="border border-black bg-red-500 px-3 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                     >
                         Delete
                     </button>

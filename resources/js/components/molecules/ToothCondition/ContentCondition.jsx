@@ -1,51 +1,68 @@
+
 import React from "react";
 
 const ContentCondition = ({
-    condition,index,handleDelete,handleEdit
-}) => {
-
+                              condition,
+                              index,
+                              handleDelete,
+                              handleEdit
+                          }) => {
     return (
-        <tr key={condition.id} className="hover:bg-gray-50 transition">
-            <td className="px-5 py-4 text-gray-500">
+        <tr
+            key={condition.id}
+            className="border-b border-black/20 transition hover:bg-[#f1f0f5]"
+        >
+            <td className="px-5 py-4 font-semibold text-gray-600">
                 {index + 1}
             </td>
 
             <td className="px-5 py-4">
-                <div className="w-9 h-9 rounded-lg border border-gray-200 shadow-sm"
-                    style={{backgroundColor: condition.color_code}}
-                    title={condition.color_code}/>
+                <div
+                    className="h-9 w-9 border border-black shadow-[2px_2px_0px_#000]"
+                    style={{ backgroundColor: condition.color_code }}
+                    title={condition.color_code}
+                />
             </td>
 
             <td className="px-5 py-4">
-                <span className="font-medium text-gray-800">
+                <span className="font-bold text-black">
                     {condition.condition_name}
                 </span>
             </td>
+
             <td className="px-5 py-4">
-                <span className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-semibold">
+                <span className="border border-black bg-[#f1f0f5] px-2.5 py-1 text-xs font-bold text-black">
                     {condition.condition_code}
                 </span>
             </td>
+
             <td className="px-5 py-4">
-                <span className="font-mono text-xs text-gray-600">
+                <span className="font-mono text-xs font-semibold text-gray-700">
                     {condition.color_code}
-                    </span>
+                </span>
             </td>
 
             <td className="px-5 py-4">
                 <div className="flex justify-center gap-2">
-                    <button type="button" onClick={() => handleEdit(condition)}
-                        className="px-3 py-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-medium transition">
+                    <button
+                        type="button"
+                        onClick={() => handleEdit(condition)}
+                        className="border border-black bg-[#c5f36a] px-3 py-1.5 text-xs font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                    >
                         Edit
                     </button>
-                    <button type="button" onClick={() => handleDelete(condition)}
-                        className="px-3 py-1.5 rounded-md bg-red-50 text-red-600 hover:bg-red-100 text-xs font-medium transition">
+
+                    <button
+                        type="button"
+                        onClick={() => handleDelete(condition)}
+                        className="border border-black bg-red-500 px-3 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                    >
                         Delete
                     </button>
                 </div>
             </td>
-
         </tr>
-    )
-}
-export default ContentCondition
+    );
+};
+
+export default ContentCondition;

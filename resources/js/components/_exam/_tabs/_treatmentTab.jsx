@@ -209,7 +209,7 @@ const _treatmentTab = ({
         return numbers.map((number, index) => (
             <span
                 key={`${number}-${index}`}
-                className="flex justify-center items-end font-semibold"
+                className="flex items-end justify-center font-semibold text-black"
             >
                 {number}
             </span>
@@ -243,7 +243,7 @@ const _treatmentTab = ({
             <span
                 key={number}
                 id={`tooth-${number}`}
-                className="flex h-7 justify-center items-center border text-xs"
+                className="flex h-7 items-center justify-center border border-black bg-[#f1f0f5] text-xs font-bold text-black"
             >
                 {getToothLabel(number)}
             </span>
@@ -255,13 +255,13 @@ const _treatmentTab = ({
         return upperNumbers.map((number, index) => (
             <span
                 key={number}
-                className="grid grid-rows-2 font-semibold"
+                className="grid grid-rows-2 font-semibold text-black"
             >
-                <p className="flex justify-center items-start border-t-0 border-l-0 border-r-0 mb-7.5">
+                <p className="mb-7.5 flex items-start justify-center border-t-0 border-r-0 border-l-0">
                     {number}
                 </p>
 
-                <p className="flex justify-center items-end">
+                <p className="flex items-end justify-center">
                     {lowerNumbers[index]}
                 </p>
             </span>
@@ -346,7 +346,6 @@ const _treatmentTab = ({
     );
 
     // Permanent layout
-
     const renderPermanentLayout = () => (
         <div className="grid grid-cols-16 gap-y-1">
 
@@ -380,7 +379,6 @@ const _treatmentTab = ({
 
         </div>
     );
-
 
     // All dentition layout
     const renderAllLayout = () => (
@@ -474,6 +472,14 @@ const _treatmentTab = ({
         </div>
     );
 
+    // Dentition filter button styling
+    const filterButtonClass = (type) =>
+        `border border-black px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none ${
+            selectedDentition === type
+                ? "bg-[#c5f36a]"
+                : "bg-white hover:bg-[#f1f0f5]"
+        }`;
+
     return (
         <div className="w-full space-y-4">
 
@@ -482,11 +488,7 @@ const _treatmentTab = ({
                 <button
                     type="button"
                     onClick={() => setSelectedDentition("all")}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                        selectedDentition === "all"
-                            ? "bg-blue-600 text-white"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                    className={filterButtonClass("all")}
                 >
                     All
                 </button>
@@ -494,11 +496,7 @@ const _treatmentTab = ({
                 <button
                     type="button"
                     onClick={() => setSelectedDentition("primary")}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                        selectedDentition === "primary"
-                            ? "bg-blue-600 text-white"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                    className={filterButtonClass("primary")}
                 >
                     Primary
                 </button>
@@ -506,11 +504,7 @@ const _treatmentTab = ({
                 <button
                     type="button"
                     onClick={() => setSelectedDentition("permanent")}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                        selectedDentition === "permanent"
-                            ? "bg-blue-600 text-white"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
+                    className={filterButtonClass("permanent")}
                 >
                     Permanent
                 </button>
@@ -519,18 +513,14 @@ const _treatmentTab = ({
             {/* Dental Chart */}
             <div className="w-full">
                 <div>
+                    {selectedDentition === "all" && renderAllLayout()}
 
-                    {selectedDentition === "all" &&
-                        renderAllLayout()}
+                    {selectedDentition === "primary" && renderPrimaryLayout()}
 
-                    {selectedDentition === "primary" &&
-                        renderPrimaryLayout()}
-
-                    {selectedDentition === "permanent" &&
-                        renderPermanentLayout()}
-
+                    {selectedDentition === "permanent" && renderPermanentLayout()}
                 </div>
             </div>
+
         </div>
     );
 };

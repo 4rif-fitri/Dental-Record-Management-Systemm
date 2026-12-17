@@ -23,9 +23,9 @@ const _updateConditionModal = ({
 
     // Initialize existing condition data
     useEffect(() => {
+
         if (!currentToothFinding) return;
 
-        // Existing condition
         const existingCondition = conditions.find(
             (item) =>
                 Number(item.id) ===
@@ -34,12 +34,10 @@ const _updateConditionModal = ({
 
         setSelectedCondition(existingCondition || {});
 
-        // Existing notes
         setNotes(
             currentToothFinding.finding_description || ""
         );
 
-        // Existing surfaces from database
         const existingSurfaces = (
             currentToothFinding.surfaces || []
         ).map((item) => ({
@@ -67,7 +65,6 @@ const _updateConditionModal = ({
                     Number(surfaceId)
             );
 
-            // Remove selected surface
             if (exists) {
                 return prev.filter(
                     (item) =>
@@ -76,13 +73,11 @@ const _updateConditionModal = ({
                 );
             }
 
-            // Find surface name
             const surface = surfaces.find(
                 (item) =>
                     Number(item.id) === Number(surfaceId)
             );
 
-            // Add new surface
             return [
                 ...prev,
                 {
@@ -103,8 +98,6 @@ const _updateConditionModal = ({
     // Delete condition finding
     const handleDelete = async () => {
 
-        handleCloseModal();
-
         const result = await Swal.fire({
             icon: "warning",
             title: "Delete Condition?",
@@ -119,6 +112,7 @@ const _updateConditionModal = ({
         if (!result.isConfirmed) return;
 
         try {
+
             setLoading(true);
 
             await api.delete(
@@ -129,13 +123,13 @@ const _updateConditionModal = ({
 
             handleCloseModal();
 
+            await laodToothFinding?.();
+
             await Swal.fire({
                 icon: "success",
                 title: "Deleted!",
                 text: "Condition deleted successfully.",
             });
-
-            await laodToothFinding?.();
 
         } catch (error) {
 
@@ -173,7 +167,6 @@ const _updateConditionModal = ({
         }
 
         if (selectedSurfaces.length === 0) {
-
             Swal.fire({
                 icon: "warning",
                 title: "Warning",
@@ -184,6 +177,7 @@ const _updateConditionModal = ({
         }
 
         try {
+
             setLoading(true);
 
             const jsonData = {
@@ -198,8 +192,6 @@ const _updateConditionModal = ({
                 ),
             };
 
-            handleCloseModal();
-
             await api.put(
                 route("updateFinding", {
                     id: currentToothFinding.id,
@@ -207,13 +199,15 @@ const _updateConditionModal = ({
                 jsonData
             );
 
+            handleCloseModal();
+
+            await laodToothFinding?.();
+
             await Swal.fire({
                 icon: "success",
                 title: "Success",
                 text: "Condition updated successfully!",
             });
-
-            await laodToothFinding?.();
 
         } catch (error) {
 
@@ -241,7 +235,6 @@ const _updateConditionModal = ({
 
     if (!tooth) return null;
 
-    // Pass saved surfaces together with tooth information
     const chartTooth = {
         ...tooth,
         surfaces: currentToothFinding.surfaces || [],
@@ -254,64 +247,85 @@ const _updateConditionModal = ({
 
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-3 text-black">
 
-            <div className="w-[95vw] lg:w-[50vw] max-w-8xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 sm:p-10 shadow-xl">
+            <div className="max-h-[90vh] w-full overflow-y-auto border border-black bg-white p-5 shadow-[4px_4px_0px_#000] sm:w-[90vw] sm:p-8 lg:w-[70vw] xl:w-[60vw]">
 
-                {/* Header */}
-                <div className="mb-4 flex flex-wrap justify-between items-center">
+                {/* HEADER */}
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-black pb-4">
 
-                    <h2 className="font-bold text-3xl">
+                    <h2 className="text-2xl font-black text-black sm:text-3xl">
                         Update Condition
                     </h2>
 
                     <button
                         type="button"
                         onClick={handleCloseModal}
-                        className="btn bg-black text-white w-24"
+                        disabled={loading}
+                        className="w-24 border border-black bg-[#f1f0f5] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         Close
                     </button>
 
                 </div>
 
-                {/* Tooth Information */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
+                {/* TOOTH INFORMATION */}
+                <div className="mb-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
 
-                    {/* Tooth Detail */}
+                    {/* TOOTH DETAIL */}
                     <div>
 
-                        <h2 className="font-semibold text-lg mb-3">
+                        <h2 className="mb-3 text-lg font-black text-black">
                             Tooth Detail
                         </h2>
 
-                        <div className="overflow-x-auto rounded-lg border border-gray-200">
+                        <div className="overflow-x-auto border border-black bg-white">
 
-                            <table className="table">
+                            <table className="w-full border-collapse text-sm">
 
                                 <tbody>
 
-                                <tr>
-                                    <td>Tooth Name</td>
-                                    <td>{tooth.tooth_name}</td>
+                                <tr className="border-b border-black">
+                                    <td className="w-2/5 bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Name
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth.tooth_name}
+                                    </td>
+                                </tr>
+
+                                <tr className="border-b border-black">
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Number
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth.tooth_number}
+                                    </td>
+                                </tr>
+
+                                <tr className="border-b border-black">
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Type
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth.tooth_type}
+                                    </td>
+                                </tr>
+
+                                <tr className="border-b border-black">
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Jaw
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth.jaw}
+                                    </td>
                                 </tr>
 
                                 <tr>
-                                    <td>Tooth Number</td>
-                                    <td>{tooth.tooth_number}</td>
-                                </tr>
-
-                                <tr>
-                                    <td>Tooth Type</td>
-                                    <td>{tooth.tooth_type}</td>
-                                </tr>
-
-                                <tr>
-                                    <td>Tooth Jaw</td>
-                                    <td>{tooth.jaw}</td>
-                                </tr>
-
-                                <tr>
-                                    <td>Tooth Quadrant</td>
-                                    <td>{tooth.quadrant}</td>
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Quadrant
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth.quadrant}
+                                    </td>
                                 </tr>
 
                                 </tbody>
@@ -322,14 +336,14 @@ const _updateConditionModal = ({
 
                     </div>
 
-                    {/* Surface Selection */}
+                    {/* SURFACE SELECTION */}
                     <div>
 
-                        <h2 className="font-semibold text-lg mb-3">
+                        <h2 className="mb-3 text-lg font-black text-black">
                             Select Tooth Surface
                         </h2>
 
-                        <div className="border-2 border-gray-300 rounded-lg flex flex-col justify-center items-center p-5 min-h-60">
+                        <div className="flex min-h-60 flex-col items-center justify-center border-2 border-black bg-white p-5">
 
                             {isFiveSurface ? (
 
@@ -353,10 +367,10 @@ const _updateConditionModal = ({
 
                         </div>
 
-                        {/* Selected Surface List */}
+                        {/* SELECTED SURFACE */}
                         <div className="mt-3">
 
-                            <p className="font-medium mb-2">
+                            <p className="mb-2 font-bold text-black">
                                 Selected Surface:
                             </p>
 
@@ -368,7 +382,7 @@ const _updateConditionModal = ({
 
                                         <span
                                             key={item.surface_id}
-                                            className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
+                                            className="border border-black bg-[#c5f36a] px-3 py-1 text-sm font-bold text-black"
                                         >
                                             {item.surface_name ||
                                                 `Surface ${item.surface_id}`}
@@ -380,7 +394,7 @@ const _updateConditionModal = ({
 
                             ) : (
 
-                                <p className="text-gray-400 text-sm">
+                                <p className="text-sm text-gray-500">
                                     No surface selected
                                 </p>
 
@@ -392,21 +406,21 @@ const _updateConditionModal = ({
 
                 </div>
 
-                {/* Condition Form */}
+                {/* CONDITION FORM */}
                 <form onSubmit={handleSubmit}>
 
                     <div className="flex flex-col gap-4">
 
-                        {/* Condition Selection */}
+                        {/* CONDITION */}
                         <div>
 
-                            <label className="text-lg font-medium">
+                            <label className="mb-2 block text-lg font-bold text-black">
                                 Condition
                             </label>
 
                             <select
                                 name="condition"
-                                className="w-full select select-bordered"
+                                className="w-full border border-black bg-white px-3 py-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                                 value={selectedCondition.id ?? ""}
                                 onChange={(e) => {
 
@@ -443,10 +457,10 @@ const _updateConditionModal = ({
 
                         </div>
 
-                        {/* Notes */}
+                        {/* DESCRIPTION */}
                         <div>
 
-                            <label className="text-lg font-medium">
+                            <label className="mb-2 block text-lg font-bold text-black">
                                 Description
                             </label>
 
@@ -457,21 +471,21 @@ const _updateConditionModal = ({
                                     setNotes(e.target.value)
                                 }
                                 placeholder="Enter condition notes..."
-                                className="w-full h-36 border-2 border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500 resize-none"
+                                className="h-36 w-full resize-none border-2 border-black bg-white p-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                             />
 
                         </div>
 
                     </div>
 
-                    {/* Action Buttons */}
-                    <div className="grid grid-cols-2 gap-3 mt-5">
+                    {/* ACTION BUTTONS */}
+                    <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
 
                         <button
                             type="button"
                             disabled={loading}
                             onClick={handleDelete}
-                            className="btn btn-error"
+                            className="border border-black bg-red-500 px-4 py-3 text-sm font-black text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {loading ? "Processing..." : "Delete"}
                         </button>
@@ -479,7 +493,7 @@ const _updateConditionModal = ({
                         <button
                             type="submit"
                             disabled={loading}
-                            className="btn btn-primary"
+                            className="border border-black bg-[#c5f36a] px-4 py-3 text-sm font-black text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {loading ? "Updating..." : "Update"}
                         </button>

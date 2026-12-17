@@ -1,5 +1,8 @@
 
-const AppointmenStatusBooked = ({ selectedAppointment, handleStatusChange }) => {
+const AppointmenStatusBooked = ({
+                                    selectedAppointment,
+                                    handleStatusChange
+                                }) => {
     console.log(selectedAppointment);
 
     if (!selectedAppointment) return null;
@@ -9,7 +12,7 @@ const AppointmenStatusBooked = ({ selectedAppointment, handleStatusChange }) => 
             <div className="grid grid-cols-[90px_minmax(0,1fr)] items-center gap-2 text-sm text-black">
                 <span className="font-bold">Status</span>
 
-                <div className="border border-black bg-blue-100 px-2 py-2 text-center text-xs font-bold text-blue-800">
+                <div className="border border-black bg-[#c5f36a] px-2 py-2 text-center text-xs font-bold text-black">
                     {selectedAppointment.status}
                 </div>
             </div>
@@ -25,13 +28,13 @@ const AppointmenStatusBooked = ({ selectedAppointment, handleStatusChange }) => 
             ].map(([label, value]) => (
                 <div
                     key={label}
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 border-b border-gray-200 py-2 text-xs text-black"
+                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 border-b border-black/20 py-2 text-xs text-black"
                 >
-                    <span className="font-semibold text-gray-600">
+                    <span className="font-bold text-gray-600">
                         {label}
                     </span>
 
-                    <span className="break-words font-medium">
+                    <span className="break-words font-semibold text-black">
                         {value || "-"}
                     </span>
                 </div>

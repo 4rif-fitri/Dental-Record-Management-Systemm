@@ -59,9 +59,7 @@ const _treatmentTab = ({
 
         const getAllTooth = async () => {
             try {
-                const response = await api.get(
-                    route("getAllTooth")
-                );
+                const response = await api.get(route("getAllTooth"));
 
                 if (isMounted) {
                     setTeeth(response.data);
@@ -86,8 +84,7 @@ const _treatmentTab = ({
         return (
             finding.tooth?.tooth_number ??
             teeth.find(
-                tooth =>
-                    Number(tooth.id) === Number(finding.tooth_id)
+                tooth => Number(tooth.id) === Number(finding.tooth_id)
             )?.tooth_number
         );
     };
@@ -101,8 +98,7 @@ const _treatmentTab = ({
 
         const sortedFindings = [...treatmentFindings].sort(
             (a, b) =>
-                new Date(b.created_at) -
-                new Date(a.created_at)
+                new Date(b.created_at) - new Date(a.created_at)
         );
 
         sortedFindings.forEach(finding => {
@@ -125,9 +121,7 @@ const _treatmentTab = ({
     }, [treatmentFindings, teeth]);
 
     const getToothLabel = (toothNumber) => {
-        return (
-            treatmentLabelMap.get(Number(toothNumber))?.code || ""
-        );
+        return treatmentLabelMap.get(Number(toothNumber))?.code || "";
     };
 
     // =========================================
@@ -169,14 +163,12 @@ const _treatmentTab = ({
 
     const renderTooth = (tooth) => {
         const findings = treatmentFindings.filter(
-            item =>
-                Number(item.tooth_id) === Number(tooth.id)
+            item => Number(item.tooth_id) === Number(tooth.id)
         );
 
         const sortedFindings = [...findings].sort(
             (a, b) =>
-                new Date(b.created_at) -
-                new Date(a.created_at)
+                new Date(b.created_at) - new Date(a.created_at)
         );
 
         const latestFinding = sortedFindings[0] ?? null;
@@ -192,10 +184,7 @@ const _treatmentTab = ({
                 if (!surfaceMap.has(surfaceId)) {
                     surfaceMap.set(surfaceId, {
                         surface_id: surfaceId,
-                        color_code: getSurfaceColor(
-                            finding,
-                            surface
-                        ),
+                        color_code: getSurfaceColor(finding, surface),
                         procedure: finding.procedure,
                         condition: finding.condition,
                         surface_condition: surface.surface_condition,
@@ -205,9 +194,7 @@ const _treatmentTab = ({
             });
         });
 
-        const selectedSurfaces = Array.from(
-            surfaceMap.values()
-        );
+        const selectedSurfaces = Array.from(surfaceMap.values());
 
         const ToothComponent = [
             "Central Incisor",
@@ -238,7 +225,7 @@ const _treatmentTab = ({
         return numbers.map((number, index) => (
             <span
                 key={`${number}-${index}`}
-                className="flex justify-center items-end font-semibold"
+                className="flex items-end justify-center font-semibold text-black"
             >
                 {number}
             </span>
@@ -250,15 +237,15 @@ const _treatmentTab = ({
     // =========================================
 
     const renderQuadrant = (type, quadrant) => {
-        const filtered = teeth.filter(tooth =>
-            tooth.tooth_type === type &&
-            Number(tooth.quadrant) === quadrant
+        const filtered = teeth.filter(
+            tooth =>
+                tooth.tooth_type === type &&
+                Number(tooth.quadrant) === quadrant
         );
 
         const sorted = [...filtered].sort(
             (a, b) =>
-                Number(a.tooth_number) -
-                Number(b.tooth_number)
+                Number(a.tooth_number) - Number(b.tooth_number)
         );
 
         const ordered = [1, 4, 5, 8].includes(quadrant)
@@ -277,7 +264,7 @@ const _treatmentTab = ({
             <span
                 key={number}
                 id={`tooth-${number}`}
-                className="flex h-7 justify-center items-center border text-xs font-semibold"
+                className="flex h-7 items-center justify-center border border-black bg-[#f1f0f5] text-xs font-bold text-black"
             >
                 {getToothLabel(number)}
             </span>
@@ -292,13 +279,13 @@ const _treatmentTab = ({
         return upperNumbers.map((number, index) => (
             <span
                 key={number}
-                className="grid grid-rows-2 font-semibold"
+                className="grid grid-rows-2 font-semibold text-black"
             >
-                <p className="flex justify-center items-start border-t-0 border-l-0 border-r-0 mb-7.5">
+                <p className="mb-7.5 flex items-start justify-center border-t-0 border-r-0 border-l-0">
                     {number}
                 </p>
 
-                <p className="flex justify-center items-end">
+                <p className="flex items-end justify-center">
                     {lowerNumbers[index]}
                 </p>
             </span>
@@ -352,10 +339,7 @@ const _treatmentTab = ({
             {renderLabels(upperPermanent)}
 
             {/* Permanent Upper and Lower Numbers */}
-            {renderDualNumber(
-                upperPermanent,
-                lowerPermanent
-            )}
+            {renderDualNumber(upperPermanent, lowerPermanent)}
 
             {/* Permanent Lower Labels */}
             {renderLabels(lowerPermanent)}
@@ -494,6 +478,7 @@ const _treatmentTab = ({
 
             {/* Upper and Lower Permanent Numbers */}
             {renderNumber(lowerPermanent)}
+
         </div>
     );
 
@@ -501,20 +486,23 @@ const _treatmentTab = ({
     // MAIN RETURN
     // =========================================
 
+    const filterButtonClass = (type) =>
+        `border border-black px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none ${
+            selectedDentition === type
+                ? "bg-[#c5f36a]"
+                : "bg-white hover:bg-[#f1f0f5]"
+        }`;
+
     return (
         <div className="w-full">
 
             {/* DENTITION FILTER */}
-            <div className="flex justify-end items-center gap-2 mb-4">
+            <div className="mb-4 flex items-center justify-end gap-2">
 
                 <button
                     type="button"
                     onClick={() => setSelectedDentition("all")}
-                    className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${
-                        selectedDentition === "all"
-                            ? "bg-blue-600 text-white border-blue-600"
-                            : "bg-white text-gray-600 border-gray-300 hover:bg-gray-100"
-                    }`}
+                    className={filterButtonClass("all")}
                 >
                     All
                 </button>
@@ -522,11 +510,7 @@ const _treatmentTab = ({
                 <button
                     type="button"
                     onClick={() => setSelectedDentition("primary")}
-                    className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${
-                        selectedDentition === "primary"
-                            ? "bg-blue-600 text-white border-blue-600"
-                            : "bg-white text-gray-600 border-gray-300 hover:bg-gray-100"
-                    }`}
+                    className={filterButtonClass("primary")}
                 >
                     Primary
                 </button>
@@ -534,11 +518,7 @@ const _treatmentTab = ({
                 <button
                     type="button"
                     onClick={() => setSelectedDentition("permanent")}
-                    className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${
-                        selectedDentition === "permanent"
-                            ? "bg-blue-600 text-white border-blue-600"
-                            : "bg-white text-gray-600 border-gray-300 hover:bg-gray-100"
-                    }`}
+                    className={filterButtonClass("permanent")}
                 >
                     Permanent
                 </button>

@@ -1,6 +1,6 @@
 
-import React, { useEffect, useState } from 'react';
-import QueueTable from '../molecules/Queue/QueueTable.jsx';
+import React, { useEffect, useState } from "react";
+import QueueTable from "../molecules/Queue/QueueTable.jsx";
 import PageTitle from "@/components/atom/PageTitle.jsx";
 import api from "@/lib/axios.js";
 import { route } from "ziggy-js";
@@ -15,14 +15,14 @@ const QueueListModal = ({ setShowPopup, role }) => {
     // Load today's queue
     const loadQueue = async () => {
         try {
-
             setIsLoading(true);
 
             const response = await api.get(
-                route('getAllQueue')
+                route("getAllQueue")
             );
 
             const data = response.data ?? [];
+
             const sortedQueue = [...data].sort(
                 (a, b) =>
                     new Date(b.created_at) - new Date(a.created_at)
@@ -31,28 +31,21 @@ const QueueListModal = ({ setShowPopup, role }) => {
             setQueues(sortedQueue);
 
         } catch (error) {
-
             console.error(
                 "Load queue error:",
                 error.response?.data || error.message
             );
-
         } finally {
-
             setIsLoading(false);
-
         }
-
     };
 
     const handleCallQueue = async (id) => {
-
         try {
-
             setCallingId(id);
 
             const response = await api.put(
-                route('callQueue', { id })
+                route("callQueue", { id })
             );
 
             const updatedQueue = response.data;
@@ -70,32 +63,32 @@ const QueueListModal = ({ setShowPopup, role }) => {
             );
 
         } catch (error) {
-
             console.error(
                 "Call queue error:",
                 error.response?.data || error.message
             );
-
         } finally {
             setCallingId(null);
         }
-
     };
 
     useEffect(() => {
         loadQueue();
     }, []);
 
-
     return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 text-black">
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 text-base-100">
+            <div className="w-full max-w-5xl border border-black bg-white p-6 shadow-[4px_4px_0px_#000]">
 
-            <div className="rounded-xl bg-white p-6 shadow-xl">
-
-                <div className="mb-4 flex flex-wrap justify-between">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-black pb-4">
                     <PageTitle title={"Queue List"} />
-                    <button onClick={() => setShowPopup(false)} className="btn btn-neutral">
+
+                    <button
+                        type="button"
+                        onClick={() => setShowPopup(false)}
+                        className="border border-black bg-[#f1f0f5] px-5 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                    >
                         Close
                     </button>
                 </div>
@@ -111,9 +104,7 @@ const QueueListModal = ({ setShowPopup, role }) => {
             </div>
 
         </div>
-
     );
-
 };
 
 export default QueueListModal;

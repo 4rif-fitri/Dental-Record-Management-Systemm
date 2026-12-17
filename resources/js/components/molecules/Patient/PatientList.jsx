@@ -64,6 +64,7 @@ const NoPatientList = ({ role }) => {
 const PatientTable = ({ role = "Dentist", datas = [] }) => {
     return (
         <div className="overflow-x-auto border border-black bg-white text-black shadow-[2px_2px_0px_#000]">
+
             <table className="w-full min-w-[700px] border-collapse text-left text-sm">
 
                 <thead className="bg-[#f1f0f5] text-black">
@@ -77,7 +78,7 @@ const PatientTable = ({ role = "Dentist", datas = [] }) => {
                     </th>
 
                     <th className="border border-black px-3 py-3 font-black">
-                        Student/Staff Id
+                        Student/Staff ID
                     </th>
 
                     <th className="hidden border border-black px-3 py-3 font-black md:table-cell">
@@ -85,7 +86,7 @@ const PatientTable = ({ role = "Dentist", datas = [] }) => {
                     </th>
 
                     <th className="hidden border border-black px-3 py-3 font-black md:table-cell">
-                        Catagory
+                        Category
                     </th>
 
                     <th className="border border-black px-3 py-3 font-black">
@@ -104,7 +105,10 @@ const PatientTable = ({ role = "Dentist", datas = [] }) => {
                 {datas.length === 0 ? (
                     <NoPatientList role={role} />
                 ) : (
-                    <PatientList datas={datas} role={role} />
+                    <PatientList
+                        datas={datas}
+                        role={role}
+                    />
                 )}
                 </tbody>
 

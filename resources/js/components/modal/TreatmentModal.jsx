@@ -43,12 +43,12 @@ const TreatmentModal = ({
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
 
-            <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-black bg-white shadow-[4px_4px_0px_#000]">
 
                 {/* HEADER */}
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-6 py-4">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-black bg-white px-6 py-4">
 
-                    <h2 className="text-2xl font-bold text-gray-900">
+                    <h2 className="text-2xl font-black text-black">
                         {selectedProcedure
                             ? "Update Treatment"
                             : "Add Treatment"}
@@ -58,7 +58,7 @@ const TreatmentModal = ({
                         type="button"
                         onClick={closeModal}
                         disabled={isSaving}
-                        className="text-2xl text-gray-400 hover:text-gray-700"
+                        className="text-2xl font-bold text-black transition hover:text-red-600 disabled:opacity-50"
                     >
                         &times;
                     </button>
@@ -70,7 +70,7 @@ const TreatmentModal = ({
 
                     {/* TREATMENT CODE */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                        <label className="mb-2 block text-sm font-bold text-black">
                             Treatment Code
                         </label>
 
@@ -81,13 +81,13 @@ const TreatmentModal = ({
                             onChange={handleChange}
                             placeholder="Enter treatment code"
                             required
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full border border-black bg-white px-3 py-2.5 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                         />
                     </div>
 
                     {/* TREATMENT NAME */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                        <label className="mb-2 block text-sm font-bold text-black">
                             Treatment Name
                         </label>
 
@@ -98,13 +98,13 @@ const TreatmentModal = ({
                             onChange={handleChange}
                             placeholder="Enter treatment name"
                             required
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full border border-black bg-white px-3 py-2.5 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                         />
                     </div>
 
                     {/* DESCRIPTION */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                        <label className="mb-2 block text-sm font-bold text-black">
                             Description
                         </label>
 
@@ -114,13 +114,13 @@ const TreatmentModal = ({
                             onChange={handleChange}
                             placeholder="Enter treatment description"
                             rows={3}
-                            className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full resize-none border border-black bg-white px-3 py-2.5 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                         />
                     </div>
 
                     {/* TREATMENT TYPE */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                        <label className="mb-2 block text-sm font-bold text-black">
                             Treatment Type
                         </label>
 
@@ -129,7 +129,7 @@ const TreatmentModal = ({
                             value={form.procedure_type}
                             onChange={handleChange}
                             required
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full border border-black bg-white px-3 py-2.5 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                         >
                             {procedureTypes.map(type => (
                                 <option key={type} value={type}>
@@ -139,17 +139,17 @@ const TreatmentModal = ({
                         </select>
                     </div>
 
-
                     {/* TREATMENT FEE */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">
+                        <label className="mb-2 block text-sm font-bold text-black">
                             Treatment Fee (RM)
                         </label>
 
                         <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
-            RM
-        </span>
+
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-black">
+                                RM
+                            </span>
 
                             <input
                                 type="number"
@@ -160,16 +160,16 @@ const TreatmentModal = ({
                                 min="0"
                                 step="0.01"
                                 required
-                                className="w-full rounded-lg border border-gray-300 py-2.5 pl-12 pr-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full border border-black bg-white py-2.5 pl-12 pr-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                             />
+
                         </div>
                     </div>
-
 
                     {/* COLOR SELECTION */}
                     <div className="space-y-3">
 
-                        <label className="block text-sm font-medium text-gray-700">
+                        <label className="block text-sm font-bold text-black">
                             Select Color
                         </label>
 
@@ -182,10 +182,10 @@ const TreatmentModal = ({
                                     type="button"
                                     title={item.name}
                                     onClick={() => handlePaletteSelect(item)}
-                                    className={`h-14 rounded-xl border-2 transition-all hover:scale-105 ${
+                                    className={`h-14 w-full border-2 transition-all hover:scale-105 ${
                                         form.color_code?.toLowerCase() === item.hex.toLowerCase()
-                                            ? "border-gray-900 ring-2 ring-gray-200"
-                                            : "border-transparent"
+                                            ? "border-black ring-2 ring-black ring-offset-2"
+                                            : "border-gray-300"
                                     }`}
                                     style={{
                                         backgroundColor: item.hex
@@ -199,7 +199,7 @@ const TreatmentModal = ({
                         {/* CUSTOM COLOR */}
                         <div className="space-y-2">
 
-                            <label className="text-sm text-gray-600">
+                            <label className="block text-sm font-bold text-black">
                                 Custom Color / HEX Code
                             </label>
 
@@ -222,7 +222,7 @@ const TreatmentModal = ({
 
                                         updateField("color_code", hex);
                                     }}
-                                    className="h-11 w-14 cursor-pointer rounded border border-gray-300 p-1"
+                                    className="h-11 w-14 cursor-pointer border border-black bg-white p-1"
                                 />
 
                                 <input
@@ -231,71 +231,33 @@ const TreatmentModal = ({
                                     onChange={(e) => handleHexChange(e.target.value)}
                                     placeholder="#3B82F6"
                                     maxLength={7}
-                                    className={`flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 ${
+                                    className={`min-w-0 flex-1 border bg-white px-3 py-2 text-sm text-black outline-none ${
                                         validHex
-                                            ? "border-gray-300 focus:ring-blue-500"
-                                            : "border-red-400 focus:ring-red-300"
+                                            ? "border-black focus:bg-[#f1f0f5]"
+                                            : "border-red-600 focus:bg-red-50"
                                     }`}
                                 />
 
                             </div>
 
                             {!validHex && (
-                                <p className="text-xs text-red-500">
+                                <p className="text-xs font-semibold text-red-600">
                                     Please enter a valid HEX color (e.g. #3B82F6).
                                 </p>
                             )}
 
                         </div>
 
-                        {/* COLOR PREVIEW */}
-                        {/*<div className="rounded-xl border border-gray-200 p-4">*/}
-
-                        {/*    <p className="mb-3 text-xs text-gray-500">*/}
-                        {/*        Color Preview*/}
-                        {/*    </p>*/}
-
-                        {/*    <div className="flex items-center gap-3">*/}
-
-                        {/*        <div*/}
-                        {/*            className="h-14 w-14 rounded-xl shadow-sm"*/}
-                        {/*            style={{*/}
-                        {/*                backgroundColor: validHex*/}
-                        {/*                    ? form.color_code*/}
-                        {/*                    : "#3B82F6"*/}
-                        {/*            }}*/}
-                        {/*        />*/}
-
-                        {/*        <div>*/}
-                        {/*            <p className="font-semibold text-gray-800">*/}
-                        {/*                {form.procedure_name || "Treatment"}*/}
-                        {/*            </p>*/}
-
-                        {/*            <p className="text-xs text-gray-500">*/}
-                        {/*                {validHex*/}
-                        {/*                    ? form.color_code*/}
-                        {/*                    : "Invalid HEX"}*/}
-                        {/*            </p>*/}
-
-                        {/*            <p className="text-xs text-gray-500">*/}
-                        {/*                {form.color || "Blue"}*/}
-                        {/*            </p>*/}
-                        {/*        </div>*/}
-
-                        {/*    </div>*/}
-
-                        {/*</div>*/}
-
                     </div>
 
                     {/* FOOTER */}
-                    <div className="flex justify-end gap-3 border-t pt-4">
+                    <div className="flex justify-end gap-3 border-t border-black pt-4">
 
                         <button
                             type="button"
                             onClick={closeModal}
                             disabled={isSaving}
-                            className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                            className="border border-black bg-[#f1f0f5] px-5 py-2.5 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             Cancel
                         </button>
@@ -303,7 +265,7 @@ const TreatmentModal = ({
                         <button
                             type="submit"
                             disabled={isSaving || !validHex}
-                            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="border border-black bg-[#c5f36a] px-5 py-2.5 text-sm font-black text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {isSaving
                                 ? "Saving..."

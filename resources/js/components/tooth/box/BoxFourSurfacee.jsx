@@ -9,49 +9,76 @@ const BoxFourSurfacee = ({
                              selectedSurface = [],
                          }) => {
 
-    // Surface yang telah disimpan dalam database
-    const selected = currentTooth.surfaces || [];
+    // Saved surfaces from database
+    const selected = currentTooth?.surfaces || [];
 
     const selectedSurfaceNames = selected
-        .map((item) => item.surface?.surface_name)
+        .map((item) =>
+            item.surface?.surface_name ??
+            item.surface_name
+        )
         .filter(Boolean)
         .map((name) => name.toLowerCase().trim());
 
-    // Warna condition atau procedure
+    // Selected surfaces from current UI state
+    const currentSelectedNames = selectedSurface.map((item) => {
+
+        if (typeof item === "string") {
+            return item.toLowerCase().trim();
+        }
+
+        return (
+            item.surface_name ??
+            item.surface?.surface_name ??
+            ""
+        ).toLowerCase().trim();
+    });
+
+    // Condition or procedure color
     const conditionColor =
-        currentTooth.condition?.color_code ||
-        currentTooth.procedure?.color_code ||
+        currentTooth?.condition?.color_code ??
+        currentTooth?.procedure?.color_code ??
         "#3B82F6";
 
-    // Tentukan jaw
+    // Determine jaw
+    const toothNumber =
+        currentTooth?.tooth?.tooth_number ??
+        currentTooth?.toothNumber ??
+        currentTooth?.tooth_number;
+
     const jaw =
-        currentTooth.tooth?.jaw ||
-        currentTooth.jaw ||
+        currentTooth?.tooth?.jaw ??
+        currentTooth?.jaw ??
         ([1, 2, 5, 6].includes(
-            Math.floor(Number(currentTooth.toothNumber) / 10)
+            Math.floor(Number(toothNumber) / 10)
         ) ? "upper" : "lower");
 
-    // Check surface berdasarkan nama
+    // Surface aliases
+    const aliases = {
+        labial: ["labial", "buccal"],
+        buccal: ["buccal", "labial"],
+        palatal: ["palatal", "lingual"],
+        lingual: ["lingual", "palatal"],
+        mesial: ["mesial"],
+        distal: ["distal"],
+    };
+
+    // Check selected surface
     const isSelected = (surfaceName) => {
 
-        const aliases = {
-            labial: ["labial", "buccal"],
-            buccal: ["buccal", "labial"],
-            palatal: ["palatal", "lingual"],
-            lingual: ["lingual", "palatal"],
-            mesial: ["mesial"],
-            distal: ["distal"],
-        };
+        const normalizedName = surfaceName.toLowerCase();
 
-        const names = aliases[surfaceName.toLowerCase()] || [
-            surfaceName.toLowerCase()
+        const names = aliases[normalizedName] || [
+            normalizedName,
         ];
 
         return names.some((name) =>
-            selectedSurfaceNames.includes(name)
+            selectedSurfaceNames.includes(name) ||
+            currentSelectedNames.includes(name)
         );
     };
 
+    // Surface areas
     let areas = [];
 
     if (jaw === "upper") {
@@ -124,8 +151,12 @@ const BoxFourSurfacee = ({
                             points={area.points}
                             strokeWidth="1.5"
                             paintOrder="stroke"
-                            className={`area ${selectedArea ? "active" : ""}`}
+                            className={`area ${
+                                selectedArea ? "active" : ""
+                            }`}
                             style={{
+                                "--condition-color": conditionColor,
+
                                 fill: selectedArea
                                     ? conditionColor
                                     : "white",
@@ -182,9 +213,9 @@ const BoxFourSurfacee = ({
             {/* Palatal / Lingual */}
             <div
                 className={`content bottom-content ${
-                    isSelected(jaw === "upper" ? "Palatal" : "Lingual")
-                        ? "active"
-                        : ""
+                    isSelected(
+                        jaw === "upper" ? "Palatal" : "Lingual"
+                    ) ? "active" : ""
                 }`}
                 style={{
                     backgroundColor: isSelected(

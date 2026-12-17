@@ -1,20 +1,18 @@
+
 const LoadingCondition = () => {
     return (
         <tr>
             <td colSpan="6" className="py-16 text-center">
-
                 <div className="flex flex-col items-center gap-3">
+                    <div className="h-9 w-9 animate-spin border-4 border-black/20 border-t-black" />
 
-                    <div className="w-9 h-9 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin" />
-
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm font-bold text-black">
                         Loading conditions...
                     </p>
-
                 </div>
-
             </td>
         </tr>
-    )
-}
-export default LoadingCondition
+    );
+};
+
+export default LoadingCondition;

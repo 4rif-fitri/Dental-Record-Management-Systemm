@@ -1,46 +1,46 @@
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import PageTitle from "@/components/atom/PageTitle.jsx";
 import api from "@/lib/axios.js";
 import Swal from "sweetalert2";
+import { route } from "ziggy-js";
 
 function Showinput({ label, data, isInput, className = "" }) {
-
     return (
         <div className="flex flex-col text-black">
-            <label className="label">{label}</label>
+            <label className="mb-1 text-sm font-bold">{label}</label>
 
             {isInput === "Large" ? (
                 <textarea
                     readOnly
                     value={data ?? ""}
-                    className="textarea h-20 border border-gray-400 bg-white w-full"
+                    className="h-20 w-full resize-none border border-black bg-white p-3 text-sm text-black outline-none"
                 />
             ) : (
                 <input
                     readOnly
                     value={data ?? ""}
-                    className={`input w-full border border-gray-400 ${className}`}
+                    className={`w-full border border-black bg-white px-3 py-2 text-sm text-black outline-none ${className}`}
                 />
             )}
         </div>
     );
 }
 
-const AppointmentDetailsModal = ({setShowPopup,appointment,loadBooking}) => {
-
+const AppointmentDetailsModal = ({
+                                     setShowPopup,
+                                     appointment,
+                                     loadBooking
+                                 }) => {
     const appointmentData = appointment.appointment;
 
     const appointmentDate = appointmentData?.appointment_date
         ? new Date(appointmentData.appointment_date)
         : null;
 
-
     const [cancelling, setCancelling] = useState(false);
 
-
     const handleCancel = async () => {
-
         const result = await Swal.fire({
             title: "Cancel Appointment?",
             text: "Are you sure you want to cancel this appointment?",
@@ -75,10 +75,9 @@ const AppointmentDetailsModal = ({setShowPopup,appointment,loadBooking}) => {
             });
 
             setShowPopup(false);
-            loadBooking()
+            loadBooking();
 
         } catch (error) {
-
             console.error(
                 "Cancel appointment failed:",
                 error.response?.data ?? error
@@ -97,8 +96,6 @@ const AppointmentDetailsModal = ({setShowPopup,appointment,loadBooking}) => {
         }
     };
 
-
-
     const formattedDate = appointmentDate
         ? appointmentDate.toLocaleDateString("en-GB", {
             day: "2-digit",
@@ -116,23 +113,23 @@ const AppointmentDetailsModal = ({setShowPopup,appointment,loadBooking}) => {
         : "-";
 
     const statusClass = {
-        pending: "badge-warning",
-        approved: "badge-success",
-        rejected: "badge-error"
+        pending: "border border-black bg-yellow-100 text-yellow-800",
+        approved: "border border-black bg-[#c5f36a] text-black",
+        rejected: "border border-black bg-red-100 text-red-700"
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 text-base-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 text-black">
 
-            <div className="w-11/12 max-w-lg rounded-xl bg-white p-6 shadow-xl">
+            <div className="w-11/12 max-w-lg border border-black bg-white p-6 shadow-[4px_4px_0px_#000]">
 
-                <div className="mb-4">
+                <div className="mb-4 border-b border-black pb-3">
                     <PageTitle title={"Appointment Details"} />
                 </div>
 
                 <div className="space-y-3">
 
-                    <div className="rounded-box w-full grid sm:grid-cols-2 grid-cols-1 gap-2">
+                    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
 
                         <Showinput
                             label="Appointment ID"
@@ -156,38 +153,36 @@ const AppointmentDetailsModal = ({setShowPopup,appointment,loadBooking}) => {
 
                     </div>
 
-                    <div className="rounded-box w-full">
-
+                    <div className="w-full">
                         <Showinput
                             label="Purpose"
                             data={appointment.reason}
                             isInput="Large"
                         />
-
                     </div>
 
-                    <div className="w-full flex gap-4">
-
-                        <label className="label text-black">
+                    <div className="flex w-full items-center gap-4">
+                        <label className="text-sm font-bold text-black">
                             Status:
                         </label>
 
-                        <span className={`badge p-4 font-bold ${
-                            statusClass[appointment.status?.toLowerCase()]
-                            ?? "badge-neutral"
-                        }`}>
+                        <span
+                            className={`px-4 py-2 text-xs font-bold ${
+                                statusClass[appointment.status?.toLowerCase()]
+                                ?? "border border-black bg-[#f1f0f5] text-black"
+                            }`}
+                        >
                             {appointment.status}
                         </span>
-
                     </div>
 
                 </div>
 
-                <div className="mt-6 w-full flex justify-end gap-2">
+                <div className="mt-6 flex w-full justify-end gap-2">
 
                     <button
                         type="button"
-                        className="btn btn-error flex-1"
+                        className="flex-1 border border-black bg-red-500 px-4 py-2 text-sm font-bold text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                         onClick={handleCancel}
                         disabled={
                             cancelling ||
@@ -199,7 +194,7 @@ const AppointmentDetailsModal = ({setShowPopup,appointment,loadBooking}) => {
 
                     <button
                         type="button"
-                        className="btn btn-neutral flex-1"
+                        className="flex-1 border border-black bg-[#f1f0f5] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                         onClick={() => setShowPopup(false)}
                     >
                         Close

@@ -141,16 +141,19 @@ const DentalChart3D = ({ toothFinding = [] }) => {
     const [selectedDentition, setSelectedDentition] = useState("permanent");
     const [selectedTooth, setSelectedTooth] = useState(null);
     const [focusPoint, setFocusPoint] = useState(null);
+
     const controlsRef = useRef();
+
     const [hoveredTooth, setHoveredTooth] = useState(null);
     const [clickedToothInfo, setClickedToothInfo] = useState(null);
+
     const displayedTooth = hoveredTooth || clickedToothInfo;
 
     const findingsData = useMemo(() => {
         return Array.isArray(toothFinding)
-            ? toothFinding.filter(finding => finding.type === "Condition") : [];
+            ? toothFinding.filter(finding => finding.type === "Condition")
+            : [];
     }, [toothFinding]);
-
 
     const sortLatest = (findings) => {
         return [...findings].sort((a, b) => {
@@ -178,27 +181,33 @@ const DentalChart3D = ({ toothFinding = [] }) => {
     };
 
     const buildSurfaceMap = (findings) => {
-
         const surfaceMap = new Map();
 
         findings.forEach(finding => {
-
             finding.surfaces?.forEach(surface => {
-
                 const surfaceId = getSurfaceId(surface);
 
                 if (!Number.isFinite(surfaceId)) return;
 
                 if (!surfaceMap.has(surfaceId)) {
-
                     const surfaceCondition = surface.surface_condition || null;
-                    const conditionName = surfaceCondition?.condition_name || getFindingLabel(finding);
-                    const colorCode = surfaceCondition?.color_code || getFindingColor(finding);
+
+                    const conditionName =
+                        surfaceCondition?.condition_name ||
+                        getFindingLabel(finding);
+
+                    const colorCode =
+                        surfaceCondition?.color_code ||
+                        getFindingColor(finding);
 
                     surfaceMap.set(surfaceId, {
                         surface_id: surfaceId,
-                        surface_name: surface.surface?.surface_name || surface.surface_name || "Unknown",
-                        surface_condition_id: surface.surface_condition_id ?? null,
+                        surface_name:
+                            surface.surface?.surface_name ||
+                            surface.surface_name ||
+                            "Unknown",
+                        surface_condition_id:
+                            surface.surface_condition_id ?? null,
                         surface_condition: surfaceCondition,
                         finding_id: finding.id,
                         condition: finding.condition || null,
@@ -215,7 +224,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
     };
 
     const renderTooth = (tooth) => {
-
         const findings = getToothFindings(tooth.number);
 
         const conditionFindings = findings.filter(
@@ -227,7 +235,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
         );
 
         const latestCondition = conditionFindings[0] || null;
-
         const latestTreatment = treatmentFindings[0] || null;
 
         const selectedSurfaces = buildSurfaceMap(findings);
@@ -242,34 +249,23 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                 key={tooth.number}
                 toothNumber={tooth.number}
                 model={tooth.model}
-
                 position={[0, -0.175, 0]}
                 rotation={[0, 0, 0]}
-
                 selectedSurfaces={selectedSurfaces}
-
                 finding={latestCondition}
                 findings={findings}
-
                 isSelected={selectedTooth === tooth.number}
                 hasSelection={selectedTooth !== null}
-
                 onHover={setHoveredTooth}
-
                 onSelect={(number, point, info) => {
-
                     if (selectedTooth === number) {
-
                         setSelectedTooth(null);
                         setFocusPoint(null);
                         setClickedToothInfo(null);
-
                     } else {
-
                         setSelectedTooth(number);
                         setFocusPoint(point);
 
-                        // Use latest surface information
                         setClickedToothInfo({
                             ...info,
                             finding: latestCondition,
@@ -290,7 +286,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                 : [...permanentTeeth, ...primaryTeeth];
 
     const filteredTeeth = selectedTeeth.filter(tooth => {
-
         const firstDigit = String(tooth.number)[0];
 
         const isUpper = ["1", "2", "5", "6"].includes(firstDigit);
@@ -311,21 +306,22 @@ const DentalChart3D = ({ toothFinding = [] }) => {
         selectedDentition === "permanent" ||
         selectedDentition === "all";
 
+    const selectClass =
+        "select w-full max-w-xs rounded-none border border-black bg-white text-sm font-semibold text-black shadow-[2px_2px_0px_#000] outline-none focus:border-black focus:bg-[#f1f0f5] focus:outline-none";
 
     return (
         <>
             {/* FILTERS */}
 
-            <div className="flex justify-end  flex-wrap gap-4">
+            <div className="flex flex-wrap items-center justify-end gap-4">
 
                 <div className="flex items-center gap-3 p-1">
-
-                    <label className="font-semibold">
+                    <label className="text-sm font-bold text-black">
                         Dentition:
                     </label>
 
                     <select
-                        className="select select-bordered w-full max-w-xs"
+                        className={selectClass}
                         value={selectedDentition}
                         onChange={(e) => {
                             setSelectedDentition(e.target.value);
@@ -337,17 +333,15 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                         <option value="primary">Primary</option>
                         <option value="permanent">Permanent</option>
                     </select>
-
                 </div>
 
                 <div className="flex items-center gap-3 p-1">
-
-                    <label className="font-semibold">
+                    <label className="text-sm font-bold text-black">
                         Jaw:
                     </label>
 
                     <select
-                        className="select select-bordered w-full max-w-xs"
+                        className={selectClass}
                         value={selectedJaw}
                         onChange={(e) => {
                             setSelectedJaw(e.target.value);
@@ -360,50 +354,52 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                         <option value="lower">Lower</option>
                         <option value="all">All</option>
                     </select>
-
                 </div>
 
             </div>
 
-            <div className="h-160 gap-0 bg-[#0f172a] overflow-hidden relative">
+            <div className="relative h-160 gap-0 overflow-hidden border border-black bg-[#0f172a]">
 
                 {/* TOOTH INFORMATION */}
 
                 {displayedTooth && (
+                    <div
+                        className="
+                            pointer-events-none
+                            absolute left-3 top-3 z-20
+                            w-80
+                            border border-black
+                            bg-white p-3
+                            text-black
+                            shadow-[3px_3px_0px_#000]
+                        "
+                    >
 
-                    <div className="
-                        absolute top-3 left-3 z-20
-                        w-80 rounded-xl
-                        border border-teal-600
-                        bg-slate-900/95
-                        p-3 shadow-xl
-                        pointer-events-none
-                    ">
+                        <div className="border-b border-black pb-2">
+                            <div className="text-sm font-bold text-black">
+                                FDI #{displayedTooth.toothNumber}
+                            </div>
 
-                        <div className="text-teal-400 font-bold text-sm">
-                            FDI #{displayedTooth.toothNumber}
-                        </div>
+                            <div className="mt-1 text-base font-bold text-black">
+                                {getToothName(displayedTooth.toothNumber)}
+                            </div>
 
-                        <div className="text-white font-semibold text-base mt-1">
-                            {getToothName(displayedTooth.toothNumber)}
-                        </div>
-
-                        <div className="text-slate-400 text-xs mt-1">
-                            {Number(String(displayedTooth.toothNumber)[0]) >= 5
-                                ? "Primary"
-                                : "Permanent"}
+                            <div className="mt-1 text-xs font-semibold text-gray-500">
+                                {Number(String(displayedTooth.toothNumber)[0]) >= 5
+                                    ? "Primary"
+                                    : "Permanent"}
+                            </div>
                         </div>
 
                         {/* MAIN CONDITION */}
 
-                        <div className="flex justify-between text-xs mt-3 gap-2">
-
-                            <span className="text-slate-300">
+                        <div className="mt-3 flex justify-between gap-2 text-xs">
+                            <span className="font-semibold text-gray-500">
                                 Condition
                             </span>
 
                             <span
-                                className="font-semibold text-right"
+                                className="text-right font-bold"
                                 style={{
                                     color:
                                         displayedTooth.finding?.condition?.color_code ||
@@ -413,21 +409,18 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                                 {displayedTooth.finding?.condition?.condition_name ||
                                     "No Record"}
                             </span>
-
                         </div>
 
                         {/* TREATMENT */}
 
                         {displayedTooth.treatment && (
-
-                            <div className="flex justify-between text-xs mt-2 gap-2">
-
-                                <span className="text-slate-300">
+                            <div className="mt-2 flex justify-between gap-2 text-xs">
+                                <span className="font-semibold text-gray-500">
                                     Treatment
                                 </span>
 
                                 <span
-                                    className="font-semibold text-right"
+                                    className="text-right font-bold"
                                     style={{
                                         color:
                                             displayedTooth.treatment.procedure?.color_code ||
@@ -437,36 +430,30 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                                     {displayedTooth.treatment.procedure?.procedure_name ||
                                         "No Record"}
                                 </span>
-
                             </div>
                         )}
 
                         {/* SURFACE CONDITIONS */}
 
-                        <div className="text-white font-semibold text-sm mt-4">
-                            Surface Conditions
+                        <div className="mt-4 border-b border-black pb-2">
+                            <div className="text-sm font-bold text-black">
+                                Surface Conditions
+                            </div>
                         </div>
 
-                        <div className="
-                            border-t border-slate-700
-                            mt-2 pt-2 space-y-2
-                        ">
-
+                        <div className="mt-2 space-y-2">
                             {displayedTooth.surfaces?.length > 0 ? (
-
                                 displayedTooth.surfaces.map(surface => (
-
                                     <div
                                         key={surface.surface_id}
-                                        className="flex justify-between text-xs gap-2"
+                                        className="flex justify-between gap-2 text-xs"
                                     >
-
-                                        <span className="text-slate-300">
+                                        <span className="font-semibold text-gray-500">
                                             {surface.surface_name}
                                         </span>
 
                                         <span
-                                            className="font-semibold text-right"
+                                            className="text-right font-bold"
                                             style={{
                                                 color:
                                                     surface.color_code ||
@@ -475,19 +462,13 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                                         >
                                             {surface.condition_name || "Unknown"}
                                         </span>
-
                                     </div>
-
                                 ))
-
                             ) : (
-
-                                <div className="text-slate-400 text-xs">
+                                <div className="text-xs font-medium text-gray-500">
                                     No surface records found
                                 </div>
-
                             )}
-
                         </div>
 
                     </div>
@@ -574,8 +555,6 @@ const DentalChart3D = ({ toothFinding = [] }) => {
 
                 </Canvas>
             </div>
-
-
         </>
     );
 };
