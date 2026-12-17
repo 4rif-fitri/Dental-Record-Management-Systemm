@@ -15,7 +15,7 @@ class SurfaceSeeder extends Seeder
                 'surface_code' => 'P',
             ],
             [
-                'surface_name' => 'Incisal',
+                'surface_name' => 'Labial',
                 'surface_code' => 'I',
             ],
             [

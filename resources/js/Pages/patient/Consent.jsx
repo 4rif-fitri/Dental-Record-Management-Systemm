@@ -19,7 +19,11 @@ const Consent = () => {
 
         try {
             setLoading(true);
-            const response = await api.get(route("getPatientById", { id }));
+
+            const response = await api.get(
+                route("getPatientById", { id })
+            );
+
             setPatientDetails(response.data ?? {});
 
         } catch (error) {
@@ -40,42 +44,59 @@ const Consent = () => {
     const isSigned = Boolean(patientDetails?.consent_sign_url);
 
     return (
-
         <MainLayout>
 
-            <div className="w-full h-auto rounded-xl border border-gray-300 bg-white p-3 sm:p-4 text-black">
-                <PageTitle title="Patient Consent" />
-                <div className="mb-2 p-4 flex flex-col gap-3 rounded-lg">
+            <div className="h-auto w-full border border-black bg-white p-3 text-black shadow-[3px_3px_0px_#000] sm:p-4">
+
+                <div className="mb-4 border-b border-black pb-3">
+                    <PageTitle title="Patient Consent" />
+                </div>
+
+                <div className="mb-2 flex flex-col gap-3 p-4">
+
                     {loading ? (
+
                         <div className="flex justify-center p-5">
-                            <span className="loading loading-spinner loading-md"></span>
+                            <span className="loading loading-spinner loading-md text-black" />
                         </div>
+
                     ) : (
+
                         <>
                             <ConsentTab
                                 patientDetails={patientDetails}
                                 setPatientDetails={setPatientDetails}
                                 isSigned={isSigned}
                             />
+
                             {isSigned && (
-                                <div className="mt-3 rounded-lg border border-green-200 bg-green-50 p-4">
+                                <div className="mt-3 border border-black bg-[#c5f36a] p-4 shadow-[2px_2px_0px_#000]">
+
                                     <div className="flex items-center gap-3">
+
                                         <div>
-                                            <div className="font-semibold text-green-700">
+                                            <div className="font-black text-black">
                                                 Patient Consent Already Signed
                                             </div>
-                                            <div className="text-xs text-green-600">
+
+                                            <div className="text-xs font-semibold text-gray-700">
                                                 Consent signature verified.
                                             </div>
                                         </div>
+
                                     </div>
+
                                 </div>
                             )}
 
                         </>
+
                     )}
+
                 </div>
+
             </div>
+
         </MainLayout>
     );
 };

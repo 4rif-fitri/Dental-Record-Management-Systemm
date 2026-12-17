@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\AppointmentBooking;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\ApiResponse;
 use App\Models\Queue;
@@ -30,12 +31,10 @@ class QueueController extends Controller
         ]);
 
         $keyword = trim($request->keyword);
-
         $cleanKeyword = str_replace('-', '', $keyword);
 
         $patient = User::where('role', 'patient')
             ->where(function ($query) use ($keyword, $cleanKeyword) {
-
                 $query->where('name', 'LIKE', "%{$keyword}%")
                     ->orWhere('ic_passport', 'LIKE', "%{$keyword}%")
                     ->orWhereRaw(
@@ -44,7 +43,6 @@ class QueueController extends Controller
                     )
                     ->orWhere('student_staff_id', 'LIKE', "%{$keyword}%")
                     ->orWhere('email', 'LIKE', "%{$keyword}%");
-
             })
             ->first();
 
@@ -56,7 +54,20 @@ class QueueController extends Controller
             ], 200);
         }
 
-        return ApiResponse::success(200, $patient)->toJsonResponse();
+        // Check patient booking
+        $booking = AppointmentBooking::with('appointment')
+            ->where('patient_id', $patient->id)
+            ->whereHas('appointment', function ($query) {
+                $query->whereDate('appointment_date', '>=', today());
+            })
+            ->latest()
+            ->first();
+
+        return ApiResponse::success(200, [
+            'patient' => $patient,
+            'has_booking' => (bool) $booking,
+            'booking' => $booking,
+        ])->toJsonResponse();
     }
 
     public function createQueue(Request $request)

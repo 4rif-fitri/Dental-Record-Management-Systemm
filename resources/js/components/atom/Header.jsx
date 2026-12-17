@@ -1,61 +1,46 @@
-import { router } from '@inertiajs/react';
-import { route } from 'ziggy-js';
+
+import { router } from "@inertiajs/react";
+import { route } from "ziggy-js";
 import Swal from "sweetalert2";
+
 export const Header = ({ setSidebarOpen }) => {
-    const Icon = ({ name, className = "h-5 w-5" }) => {
-        return (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 6h16M4 12h16M4 18h16" />
-                </svg>);
-    };
-
-    const handleLogout = async () => {
-
+    const handleLogout = () => {
         Swal.fire({
-            title: "Are you sure you want to log out?",
+            title: "Are you sure?",
+            text: "You will be logged out from the system.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#dc2626",
-            cancelButtonColor: "#000000",
-            confirmButtonText: "Log Out",
+            confirmButtonText: "Yes, logout",
             cancelButtonText: "Cancel",
-            reverseButtons: true
-
+            confirmButtonColor: "#c5f36a",
+            cancelButtonColor: "#6b7280",
         }).then((result) => {
             if (result.isConfirmed) {
-                router.post(route('logout'), {}, {
-                    onSuccess: () => {
-
-                        Swal.fire({
-                            title: "Success Logout",
-                            icon: "success",
-                            confirmButtonText: "OK",
-                            confirmButtonColor: "#5b2be0"
-                        });
-                    }
-                });
+                router.post(route("logout"));
             }
         });
     };
 
     return (
-        <header className="z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-[#E5E5E5] bg-white px-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-3">
+        <header className="flex min-h-[64px] items-center justify-between border border-black bg-[#f1f0f5] px-4">
+            <div className="flex items-center gap-3">
                 <button
+                    type="button"
                     onClick={() => setSidebarOpen(true)}
-                    className="shrink-0 rounded-lg p-2 text-[#404040] hover:bg-[#F5F5F5] lg:hidden"
-                    aria-label="Open navigation"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-black bg-white text-black transition hover:bg-[#c5f36a]"
                 >
-                    <Icon name="menu" />
+                    <i className="fa-solid fa-bars"></i>
                 </button>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3">
-                <button  type="button"
-                    onClick={handleLogout}
-                    className="rounded-md border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700">
-                    Logout
-                </button>
-            </div>
+            <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-2 rounded-sm border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+            >
+                <i className="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
         </header>
     );
 };

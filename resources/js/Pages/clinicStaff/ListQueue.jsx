@@ -54,17 +54,18 @@ const ListQueue = () => {
                 />
             )}
 
-            <div className="w-full min-h-[350px] rounded-xl border border-gray-300 bg-white p-3 sm:p-4 text-black">
+            <div className="min-h-[350px] w-full border border-black bg-white p-3 text-black shadow-[3px_3px_0px_#000] sm:p-4">
 
-                <div className="mb-4 flex flex-wrap justify-between items-center gap-3">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 
-                    <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+                    <h2 className="text-2xl font-black tracking-tight text-black sm:text-3xl">
                         Queue List
                     </h2>
 
                     <button
+                        type="button"
                         onClick={() => setShowPopup(true)}
-                        className="btn w-40 text-nowrap"
+                        className="w-40 border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                     >
                         Register Patient
                     </button>

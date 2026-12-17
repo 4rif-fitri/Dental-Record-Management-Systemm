@@ -3,14 +3,16 @@ import React, { useEffect, useState } from "react";
 import MainLayout from "../../layout/mainLayout";
 import AppointmentDetailsModal from "../../components/modal/AppointmentDetailsModal.jsx";
 import api from "@/lib/axios.js";
+import { route } from "ziggy-js";
+import StatisticCard from "@/components/atom/Card.jsx";
 
 const Appointments = () => {
-
     const [appointments, setAppointments] = useState([]);
     const [showPopup, setShowPopup] = useState(false);
     const [selectedAppointment, setSelectedAppointment] = useState(null);
     const [loading, setLoading] = useState(false);
 
+    // Load appointments
     const loadBooking = async () => {
         try {
             setLoading(true);
@@ -34,24 +36,37 @@ const Appointments = () => {
         loadBooking();
     }, []);
 
+    // Calculate appointment statistics
+    const pendingCount = appointments.filter(
+        (item) => item.status?.toLowerCase() === "pending"
+    ).length;
+
+    const acceptedCount = appointments.filter(
+        (item) => item.status?.toLowerCase() === "approved"
+    ).length;
+
+    const rejectedCount = appointments.filter(
+        (item) => item.status?.toLowerCase() === "rejected"
+    ).length;
+
+    // Status badge
     const getStatusBadge = (status) => {
-
         switch (status?.toLowerCase()) {
-
             case "approved":
-                return "badge-success";
+                return "border border-black bg-[#c5f36a] text-black";
 
             case "pending":
-                return "badge-warning";
+                return "border border-black bg-yellow-100 text-yellow-800";
 
             case "rejected":
-                return "badge-error";
+                return "border border-black bg-red-100 text-red-700";
 
             default:
-                return "badge-neutral";
+                return "border border-black bg-[#f1f0f5] text-black";
         }
     };
 
+    // View appointment
     const handleViewAppointment = (item) => {
         setSelectedAppointment(item);
         setShowPopup(true);
@@ -60,6 +75,7 @@ const Appointments = () => {
     return (
         <MainLayout>
 
+            {/* Appointment Details Modal */}
             {showPopup && (
                 <AppointmentDetailsModal
                     setShowPopup={setShowPopup}
@@ -68,91 +84,144 @@ const Appointments = () => {
                 />
             )}
 
-            <div className="mx-auto overflow-hidden rounded-2xl border border-gray-200 shadow-sm p-4">
+            <div className="mx-auto space-y-6">
 
-                <h2 className="mb-4 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-                    Appointment List
-                </h2>
+                {/* Appointment Statistics */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
-                <div className="overflow-x-auto">
+                    <StatisticCard
+                        title="Pending Appointments"
+                        number={pendingCount}
+                    />
 
-                    <table className="table text-black">
+                    <StatisticCard
+                        title="Accepted Appointments"
+                        number={acceptedCount}
+                    />
 
-                        <thead className="text-black">
-                        <tr>
-                            <th>ID</th>
-                            <th>Date</th>
-                            <th>Time</th>
-                            <th className="hidden md:table-cell">
-                                Purpose
-                            </th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                        </thead>
+                    <StatisticCard
+                        title="Rejected Appointments"
+                        number={rejectedCount}
+                    />
 
-                        <tbody>
+                </div>
 
-                        {loading ? (
-                            <tr>
-                                <td colSpan="6" className="text-center py-8">
-                                    Loading appointments...
-                                </td>
+                {/* Appointment List */}
+                <div className="overflow-hidden border border-black bg-white p-4 text-black shadow-[3px_3px_0px_#000]">
+
+                    <h2 className="mb-4 border-b border-black pb-3 text-2xl font-black tracking-tight text-black sm:text-3xl">
+                        Appointment List
+                    </h2>
+
+                    <div className="overflow-x-auto">
+
+                        <table className="w-full border-collapse text-sm text-black">
+
+                            <thead className="bg-[#f1f0f5] text-black">
+                            <tr className="border-b border-black">
+
+                                <th className="px-4 py-3 text-left font-black">
+                                    ID
+                                </th>
+
+                                <th className="px-4 py-3 text-left font-black">
+                                    Date
+                                </th>
+
+                                <th className="px-4 py-3 text-left font-black">
+                                    Time
+                                </th>
+
+                                <th className="hidden px-4 py-3 text-left font-black md:table-cell">
+                                    Purpose
+                                </th>
+
+                                <th className="px-4 py-3 text-left font-black">
+                                    Status
+                                </th>
+
+                                <th className="px-4 py-3 text-center font-black">
+                                    Action
+                                </th>
+
                             </tr>
-                        ) : appointments.length > 0 ? (
+                            </thead>
 
-                            appointments.map((item, index) => (
+                            <tbody>
 
-                                <tr key={item.id}>
-
-                                    <th>{index + 1}</th>
-
-                                    <td>
-                                        {item.appointment?.appointment_date ?
-                                            new Date( item.appointment.appointment_date)
-                                                .toLocaleDateString("en-GB") : "-"}
+                            {loading ? (
+                                <tr>
+                                    <td
+                                        colSpan="6"
+                                        className="py-8 text-center font-bold text-gray-500"
+                                    >
+                                        Loading appointments...
                                     </td>
-
-                                    <td>
-                                        {item.appointment.time_slot ?? "-"}
-                                    </td>
-
-                                    <td className="hidden md:table-cell">
-                                        {item.reason ?? "-"}
-                                    </td>
-
-                                    <td>
-                                        <span className={`badge ${getStatusBadge(item.status)} font-semibold`}>
-                                            {item.status}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <button
-                                            onClick={() => handleViewAppointment(item)}
-                                            className="btn btn-primary font-semibold"
-                                        >
-                                            View
-                                        </button>
-                                    </td>
-
                                 </tr>
 
-                            ))
+                            ) : appointments.length > 0 ? (
 
-                        ) : (
+                                appointments.map((item, index) => (
 
-                            <tr>
-                                <td colSpan="6" className="text-center py-8 text-gray-500">
-                                    No appointments found.
-                                </td>
-                            </tr>
+                                    <tr key={item.id} className="border-b border-black/20 transition hover:bg-[#f1f0f5]">
+                                        <td className="px-4 py-3 font-bold">
+                                            {index + 1}
+                                        </td>
 
-                        )}
+                                        <td className="px-4 py-3 font-semibold">
+                                            {item.appointment?.appointment_date
+                                                ? new Date(
+                                                    item.appointment.appointment_date
+                                                ).toLocaleDateString("en-GB")
+                                                : "-"}
+                                        </td>
 
-                        </tbody>
+                                        <td className="px-4 py-3 font-semibold">
+                                            {item.appointment?.time_slot ?? "-"}
+                                        </td>
 
-                    </table>
+                                        <td className="hidden px-4 py-3 md:table-cell">
+                                            {item.reason ?? "-"}
+                                        </td>
+
+                                        <td className="px-4 py-3">
+                                            <span className={`inline-block px-3 py-1 text-xs font-bold ${getStatusBadge(item.status)}`}>
+                                                {item.status}
+                                            </span>
+                                        </td>
+
+                                        <td className="px-4 py-3 text-center">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleViewAppointment(item)}
+                                                className="border border-black bg-[#c5f36a] px-4 py-2 text-xs font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                                            >
+                                                View
+                                            </button>
+                                        </td>
+
+                                    </tr>
+
+                                ))
+
+                            ) : (
+
+                                <tr>
+                                    <td
+                                        colSpan="6"
+                                        className="py-8 text-center font-semibold text-gray-500"
+                                    >
+                                        No appointments found.
+                                    </td>
+                                </tr>
+
+                            )}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
 
                 </div>
 

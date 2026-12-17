@@ -9,7 +9,7 @@ const MainLayout = ({ children }) => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <div className="relative flex overflow-hidden bg-white text-gray-900">
+        <div className="flex min-h-screen bg-[#f1f0f5] text-black">
             <ConsentModal />
 
             <Sidebar
@@ -19,21 +19,19 @@ const MainLayout = ({ children }) => {
 
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+                    className="fixed inset-0 z-30 bg-black/40 lg:hidden"
                     onClick={() => setSidebarOpen(false)}
                 />
             )}
 
-            <div className="flex min-w-0 flex-1 flex-col lg:pl-[280px]">
-
+            <div className="flex min-w-0 flex-1 flex-col gap-4 lg:ml-[240px]">
                 <Header setSidebarOpen={setSidebarOpen} />
 
-                <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-6">
+                <main className="min-h-0 flex-1 p-4">
                     {children}
                 </main>
 
                 <Footer />
-
             </div>
         </div>
     );

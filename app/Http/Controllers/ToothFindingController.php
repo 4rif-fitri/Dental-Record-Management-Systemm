@@ -8,6 +8,7 @@ use App\Models\ToothSurface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 use Throwable;
 
 class ToothFindingController extends Controller
@@ -37,6 +38,53 @@ class ToothFindingController extends Controller
         return ApiResponse::success(200, $findind)->toJsonResponse();
     }
 
+    public function getDentalReport($id)
+    {
+        try {
+
+            $patient = User::where('id', $id)
+                ->where('role', 'Patient')
+                ->first();
+
+            if (!$patient) {
+                return response()->json([
+                    'status' => 404,
+                    'message' => 'Patient not found',
+                    'data' => null,
+                ], 404);
+            }
+
+            $findings = ToothFinding::with([
+                'tooth',
+                'condition',
+                'procedure',
+                'surfaces.surface',
+                'surfaces.surfaceCondition',
+            ])
+                ->where('patient_id', $id)
+                ->orderBy('created_at', 'asc')
+                ->get();
+
+            return response()->json([
+                'status' => 200,
+                'message' => 'Dental report retrieved successfully',
+                'data' => [
+                    'patient' => $patient,
+                    'findings' => $findings,
+                ],
+            ], 200);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'status' => 500,
+                'message' => 'Failed to retrieve dental report',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+
     public function getFindingByPatientId($id)
     {
         $toothFinding = ToothFinding::where('patient_id', $id)
@@ -53,6 +101,7 @@ class ToothFindingController extends Controller
     }
 
 
+
     public function createFinding(Request $request)
     {
         try {
@@ -60,42 +109,36 @@ class ToothFindingController extends Controller
             $request->validate([
                 'patient_id' => 'required|exists:users,id',
                 'tooth_id' => 'required',
-                'condition_id' => 'required',
-                'procedure_id' => 'required',
-                'status' => 'required|string',
 
                 'selectedSurfaceIds' => 'required|array|min:1',
 
                 'selectedSurfaceIds.*.surface_id' =>
                     'required|integer|exists:surfaces,id',
 
-                'selectedSurfaceIds.*.surface_condition_id' =>
-                    'required|integer|exists:surface_conditions,id',
-
                 'finding_description' => 'nullable|string',
             ]);
 
             $toothFinding = DB::transaction(function () use ($request) {
 
+                // Create Tooth Finding
                 $finding = new ToothFinding();
 
                 $finding->patient_id = $request->patient_id;
                 $finding->tooth_id = $request->tooth_id;
                 $finding->condition_id = $request->condition_id;
                 $finding->procedure_id = $request->procedure_id;
-                $finding->finding_description =
-                    $request->finding_description ?? "";
-                $finding->status = $request->status;
+                $finding->finding_description = $request->finding_description ?? "";
+                $finding->status = $request->status ?? "";
+                $finding->type = $request->type;
 
                 $finding->save();
 
-                foreach ($request->selectedSurfaceIds as $item) {
+                // Save selected surfaces
+                foreach ($request->selectedSurfaceIds as $surface) {
 
                     ToothSurface::create([
                         'tooth_findings_id' => $finding->id,
-                        'surface_id' => $item['surface_id'],
-                        'surface_condition_id' =>
-                            $item['surface_condition_id'],
+                        'surface_id' => $surface['surface_id'],
                     ]);
 
                 }
@@ -127,48 +170,69 @@ class ToothFindingController extends Controller
     }
 
 
+
+
+
     public function updateFinding(Request $request, $id)
     {
-        $validate = $request->validate([
-
-            'condition_id' => 'required|exists:condition,id',
-
-            'procedure_id' => 'required|exists:procedure,id',
-
-            'finding_description' => 'nullable|string',
-
-            'selectedSurfaceIds' => 'required|array|min:1',
-
-            'selectedSurfaceIds.*.surface_id' =>
-                'required|exists:surfaces,id',
-
-            'selectedSurfaceIds.*.surface_condition_id' =>
-                'required|exists:surface_conditions,id',
-
-        ]);
-
         try {
 
-            DB::transaction(function () use ($validate, $id) {
+            $toothFinding = ToothFinding::findOrFail($id);
 
-                $toothFinding = ToothFinding::findOrFail($id);
+            $rules = [
 
-                $toothFinding->update([
+                'finding_description' => 'nullable|string',
 
-                    'condition_id' => $validate['condition_id'],
+                'selectedSurfaceIds' => 'required|array|min:1',
 
-                    'procedure_id' => $validate['procedure_id'],
+                'selectedSurfaceIds.*.surface_id' =>
+                    'required|integer|exists:surfaces,id',
+
+            ];
+
+            // Validation based on record type
+            if ($toothFinding->type === 'Condition') {
+
+                $rules['condition_id'] = 'required|exists:condition,id';
+
+            } elseif ($toothFinding->type === 'Treatment') {
+
+                $rules['procedure_id'] = 'required|exists:procedure,id';
+
+            }
+
+            $validate = $request->validate($rules);
+
+            DB::transaction(function () use ($validate, $toothFinding) {
+
+                $updateData = [
 
                     'finding_description' =>
                         $validate['finding_description'] ?? '',
 
-                ]);
+                ];
 
+                if ($toothFinding->type === 'Condition') {
+
+                    $updateData['condition_id'] =
+                        $validate['condition_id'];
+
+                } elseif ($toothFinding->type === 'Treatment') {
+
+                    $updateData['procedure_id'] =
+                        $validate['procedure_id'];
+
+                }
+
+                $toothFinding->update($updateData);
+
+                // Delete previous surfaces
                 ToothSurface::where(
                     'tooth_findings_id',
                     $toothFinding->id
                 )->delete();
 
+                // Insert updated surfaces
                 foreach ($validate['selectedSurfaceIds'] as $surface) {
 
                     ToothSurface::create([
@@ -176,9 +240,6 @@ class ToothFindingController extends Controller
                         'tooth_findings_id' => $toothFinding->id,
 
                         'surface_id' => $surface['surface_id'],
-
-                        'surface_condition_id' =>
-                            $surface['surface_condition_id'],
 
                     ]);
 
@@ -191,11 +252,10 @@ class ToothFindingController extends Controller
                 'condition',
                 'procedure',
                 'surfaces.surface',
-                'surfaces.surfaceCondition'
             ])->findOrFail($id);
 
             return ApiResponse::success(
-                "Finding updated successfully",
+                'Finding updated successfully',
                 $toothFinding
             )->toJsonResponse();
 
@@ -207,6 +267,8 @@ class ToothFindingController extends Controller
 
         }
     }
+
+
 
     public function deleteFinding($id)
     {

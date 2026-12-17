@@ -15,6 +15,7 @@ class ToothFinding extends Model
         'procedure_id',
         'finding_description',
         'status',
+        'type',
     ];
 
     public function patient()

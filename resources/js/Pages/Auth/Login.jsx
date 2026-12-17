@@ -1,13 +1,26 @@
-import React from "react";
+
+import React, { useState } from "react";
 import AuthLayout from "../../layout/AuthLayout";
 import { route } from "ziggy-js";
 import { useForm } from "@inertiajs/react";
 
-const Login = () => {
-    const {
-        data,setData,
-        post, processing, errors
+import {
+    Mail,
+    Lock,
+    Eye,
+    EyeOff,
+} from "lucide-react";
 
+const Login = () => {
+    const [showPassword, setShowPassword] = useState(false);
+    const [rememberMe, setRememberMe] = useState(false);
+
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
     } = useForm({
         username: "",
         password: "",
@@ -20,66 +33,124 @@ const Login = () => {
 
     return (
         <AuthLayout>
-            <div className="mb-6">
-                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                    Sign In
-                </h2>
+            <div>
+
+                <div className="bg-white border-black flex flex-col justify-center pt-13">
+
+                    <div className="mb-6">
+                            <h2 className="text-2xl font-extrabold text-black tracking-tight">
+                                Sign in
+                            </h2>
+
+                            <p className="text-sm text-gray-500 mt-1">
+                                Welcome back. Enter your details to continue.
+                            </p>
+                        </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-4 h-80">
+                                <div>
+                                    <label
+                                        htmlFor="username"
+                                        className="block text-sm font-medium text-black mb-1.5"
+                                    >
+                                        Email address
+                                    </label>
+
+                                    <div className="relative">
+                                        <Mail
+                                            size={15}
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
+                                        />
+
+                                        <input
+                                            type="text"
+                                            id="username"
+                                            name="username"
+                                            autoComplete="username"
+                                            value={data.username}
+                                            onChange={(e) =>
+                                                setData("username", e.target.value)
+                                            }
+                                            placeholder="you@company.com"
+                                            className="w-full h-[38px] pl-10 pr-3 border border-black bg-white text-sm outline-none focus:ring-1 focus:ring-black"
+                                        />
+                                    </div>
+
+                                    {errors.username && (
+                                        <p className="text-xs text-red-600 mt-1">
+                                            {errors.username}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <div className="flex items-center justify-between mb-1.5">
+                                        <label
+                                            htmlFor="password"
+                                            className="text-sm font-medium text-black"
+                                        >
+                                            Password
+                                        </label>
+
+                                        <a
+                                            href={route("password.forgot.page")}
+                                            className="text-xs text-black underline underline-offset-2"
+                                        >
+                                            Forgot password?
+                                        </a>
+                                    </div>
+
+                                    <div className="relative">
+                                        <Lock
+                                            size={15}
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
+                                        />
+
+                                        <input
+                                            type={showPassword ? "text" : "password"}
+                                            id="password"
+                                            name="password"
+                                            autoComplete="current-password"
+                                            value={data.password}
+                                            onChange={(e) =>
+                                                setData("password", e.target.value)
+                                            }
+                                            placeholder="••••••••"
+                                            className="w-full h-[38px] pl-10 pr-12 border border-black bg-white text-sm outline-none focus:ring-1 focus:ring-black"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowPassword(!showPassword)
+                                            }
+                                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border border-black flex items-center justify-center hover:bg-gray-100"
+                                        >
+                                            {showPassword ? (
+                                                <EyeOff size={15} />
+                                            ) : (
+                                                <Eye size={15} />
+                                            )}
+                                        </button>
+                                    </div>
+
+                                    {errors.password && (
+                                        <p className="text-xs text-red-600 mt-1">
+                                            {errors.password}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <button type="submit" disabled={processing}
+                                    className="w-full h-[45px] bg-[#c5f36a] border border-black text-black text-sm font-semibold hover:bg-[#b3e653] transition disabled:opacity-60">
+                                    {processing ? "Signing in..." : "Sign in"}
+                                </button>
+
+                        </form>
+
+                </div>
+
             </div>
-
-            <form className="grid gap-5" onSubmit={handleSubmit}>
-                <fieldset className="fieldset">
-                    <label htmlFor="username" className="fieldset-legend text-sm font-medium text-gray-900">
-                        Email Address / IC / Passport Number
-                    </label>
-
-                    <input type="text" id="username" name="username"
-                        autoComplete="username" value={data.username}
-                        onChange={(e) => setData("username", e.target.value)}
-                        className="input input-bordered w-full bg-white border-gray-200 focus:outline-none focus:border-gray-400"
-                        placeholder="Enter your email / IC / Passport" />
-
-                    {errors.username && (
-                        <span className="text-error text-sm">
-                            {errors.username}
-                        </span>
-                    )}
-                </fieldset>
-
-                <fieldset className="fieldset">
-                    <div className="flex items-center justify-between gap-2">
-                        <label htmlFor="password" className="fieldset-legend text-sm font-medium text-gray-900">
-                            Password
-                        </label>
-                        <a href={route("password.forgot.page")} className="text-sm text-gray-700 hover:underline">
-                            Forgot password?
-                        </a>
-                    </div>
-
-                    <input type="password" id="password" name="password"
-                        autoComplete="current-password" value={data.password}
-                        onChange={(e) => setData("password", e.target.value)}
-                        className="input input-bordered w-full bg-white border-gray-200 focus:outline-none focus:border-gray-400"
-                        placeholder="Enter your password" />
-
-                    {errors.password && (
-                        <span className="text-error text-sm">
-                            {errors.password}
-                        </span>
-                    )}
-                </fieldset>
-
-                <button type="submit" disabled={processing}
-                    className="btn w-full bg-gray-950 text-white border-gray-950 hover:bg-gray-800 hover:border-gray-800 rounded-lg mt-2">
-                    {processing ? "Signing In..." : "Sign In"}
-                </button>
-            </form>
-
-            <p className="text-sm text-gray-500 mt-2 flex justify-center gap-1">
-                Dont have account?
-                <a href={route("register")} className="text-sm text-gray-700 hover:underline">
-                    Click Here
-                </a>
-            </p>
         </AuthLayout>
     );
 };

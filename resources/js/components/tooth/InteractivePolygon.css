@@ -20,15 +20,15 @@
 .area {
 	fill: white;
 	stroke: black;
-	stroke-width: 2;
+	stroke-width: 5;
 	stroke-linejoin: round;
 	cursor: pointer;
 	transition: fill 0.2s;
 }
 
 .area:hover {
-    fill: #93c5fd !important;
-    opacity: 0.8;
+    fill: rgba(147, 197, 253, 0.75) !important;
+    opacity: 1;
 }
 
 .area.active {
@@ -52,7 +52,7 @@
 }
 
 .center:hover {
-	background: #bfdbfe;
+    background: rgba(147, 197, 253, 0.75);
 }
 
 .center.active {
@@ -61,7 +61,7 @@
 
 .content {
 	position: absolute;
-	z-index: 3;
+	z-index: 100;
 	display: flex;
 	justify-content: center;
 	align-items: center;

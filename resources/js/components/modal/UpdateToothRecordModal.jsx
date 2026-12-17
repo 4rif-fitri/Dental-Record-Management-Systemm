@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import FiveSurfacee from "@/components/tooth/FiveSurfacee.jsx";
 import FourSurfacee from "@/components/tooth/FourSurfacee.jsx";
 import api from "@/lib/axios.js";
@@ -7,10 +7,14 @@ import Swal from "sweetalert2";
 import { route } from "ziggy-js";
 
 const UpdateToothRecordModal = ({
-    setShowUpdateToothProcedure,
-    currentToothFinding,conditions, treatment,
-    surfaces, laodToothFinding, surfaceCondition
-}) => {
+                                    setShowUpdateToothProcedure,
+                                    currentToothFinding,
+                                    conditions,
+                                    treatment,
+                                    surfaces,
+                                    laodToothFinding,
+                                    surfaceCondition
+                                }) => {
 
     const [selectedCondition, setSelectedCondition] = useState({});
     const [selectedTreatment, setSelectedTreatment] = useState({});
@@ -34,7 +38,6 @@ const UpdateToothRecordModal = ({
         if (!result.isConfirmed) return;
 
         try {
-
             setLoading(true);
 
             await api.delete(
@@ -50,16 +53,14 @@ const UpdateToothRecordModal = ({
             });
 
             setShowUpdateToothProcedure(false);
-            laodToothFinding()
+            laodToothFinding();
 
         } catch (error) {
-
             Swal.fire({
                 icon: "error",
                 title: "Error",
                 text: "Unable to delete finding."
             });
-
         } finally {
             setLoading(false);
         }
@@ -98,14 +99,13 @@ const UpdateToothRecordModal = ({
 
         setSelectedSurfaces(prev => {
 
-            // Remove surface if user selects empty option
             if (!conditionId) {
                 return prev.filter(
                     item => Number(item.surface_id) !== Number(surfaceId)
                 );
             }
 
-            const selectedCondition = surfaceCondition.find(
+            const selectedSurfaceCondition = surfaceCondition.find(
                 item => Number(item.id) === Number(conditionId)
             );
 
@@ -117,7 +117,7 @@ const UpdateToothRecordModal = ({
                 surface_id: Number(surfaceId),
                 surface_name: selectedSurface?.surface_name,
                 surface_condition_id: Number(conditionId),
-                surface_condition: selectedCondition
+                surface_condition: selectedSurfaceCondition
             };
 
             const exists = prev.some(
@@ -133,15 +133,8 @@ const UpdateToothRecordModal = ({
             }
 
             return [...prev, newData];
-
         });
-
     };
-
-    const selectedSurfaceIds = selectedSurfaces.map(item => ({
-        surface_id: item.surface_id,
-        surface_condition_id: item.surface_condition_id
-    }));
 
     const handleCloseModal = () => {
         setShowUpdateToothProcedure(false);
@@ -153,22 +146,20 @@ const UpdateToothRecordModal = ({
 
         if (!selectedCondition.id || !selectedTreatment.id) {
             Swal.fire({
-                icon: 'warning',
-                title: 'Warning',
-                text: 'Please select condition and treatment.'
+                icon: "warning",
+                title: "Warning",
+                text: "Please select condition and treatment."
             });
             return;
         }
 
         try {
-
             setLoading(true);
 
             const jsonData = {
                 condition_id: selectedCondition.id,
                 procedure_id: selectedTreatment.id,
                 finding_description: notes ?? "",
-
                 selectedSurfaceIds: selectedSurfaces.map(item => ({
                     surface_id: item.surface_id,
                     surface_condition_id: item.surface_condition_id
@@ -185,29 +176,27 @@ const UpdateToothRecordModal = ({
             console.log(response.data);
 
             await Swal.fire({
-                icon: 'success',
-                title: 'Success',
-                text: 'Finding updated successfully!'
+                icon: "success",
+                title: "Success",
+                text: "Finding updated successfully!"
             });
 
-            laodToothFinding()
+            laodToothFinding();
             setShowUpdateToothProcedure(false);
 
         } catch (error) {
-
             console.log(error.response);
 
             Swal.fire({
-                icon: 'error',
-                title: 'Error',
+                icon: "error",
+                title: "Error",
                 text: error.response?.data?.message ||
-                    'Unable to update finding.'
+                    "Unable to update finding."
             });
 
         } finally {
             setLoading(false);
         }
-
     };
 
     if (!currentToothFinding) return null;
@@ -215,61 +204,110 @@ const UpdateToothRecordModal = ({
     const tooth = currentToothFinding.tooth;
 
     return (
-
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 text-black">
 
-            <div className="w-[95vw] lg:w-[50vw] max-w-8xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 sm:p-10 shadow-xl">
+            <div className="max-h-[90vh] w-[95vw] max-w-8xl overflow-y-auto border border-black bg-white p-5 shadow-[4px_4px_0px_#000] sm:p-8">
 
-                <div className="mb-4 flex flex-wrap justify-between items-center">
-                    <h2 className="font-bold text-3xl">
+                {/* HEADER */}
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-black pb-4">
+
+                    <h2 className="text-2xl font-black text-black sm:text-3xl">
                         Update Tooth Record
                     </h2>
-                    <button type="button" onClick={handleCloseModal}
-                        className="btn bg-black text-white w-24">
+
+                    <button
+                        type="button"
+                        onClick={handleCloseModal}
+                        disabled={loading}
+                        className="w-24 border border-black bg-[#f1f0f5] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:opacity-50"
+                    >
                         Close
                     </button>
+
                 </div>
 
+                {/* TOOTH DETAIL & SURFACE CONDITION */}
+                <div className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 mb-8">
-                    <h1 className={"font-semibold"}>Tooth Detail</h1>
-                    <h1 className={"font-semibold"}>Surface Condition</h1>
+                    <h1 className="font-black text-black">
+                        Tooth Detail
+                    </h1>
 
-                    <div className="p-2 flex gap-2 flex-col w-full">
-                        <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
-                            <table className="table">
+                    <h1 className="font-black text-black">
+                        Surface Condition
+                    </h1>
+
+                    {/* TOOTH INFORMATION */}
+                    <div className="flex w-full flex-col gap-2 p-2">
+
+                        <div className="overflow-x-auto border border-black bg-white">
+
+                            <table className="w-full border-collapse text-sm">
+
                                 <tbody>
-                                <tr>
-                                    <td>Tooth Name</td>
-                                    <td>{currentToothFinding.tooth.tooth_name}</td>
+
+                                <tr className="border-b border-black">
+                                    <td className="w-2/5 bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Name
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth?.tooth_name}
+                                    </td>
                                 </tr>
-                                <tr>
-                                    <td>Tooth Number</td>
-                                    <td>{currentToothFinding.tooth.tooth_number}</td>
+
+                                <tr className="border-b border-black">
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Number
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth?.tooth_number}
+                                    </td>
                                 </tr>
-                                <tr>
-                                    <td>Tooth Type</td>
-                                    <td>{currentToothFinding.tooth.tooth_type}</td>
+
+                                <tr className="border-b border-black">
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Type
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth?.tooth_type}
+                                    </td>
                                 </tr>
-                                <tr>
-                                    <td>Tooth Jaw</td>
-                                    <td>{currentToothFinding.tooth.jaw}</td>
+
+                                <tr className="border-b border-black">
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Jaw
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth?.jaw}
+                                    </td>
                                 </tr>
+
                                 <tr>
-                                    <td>Tooth Quadrant</td>
-                                    <td>{currentToothFinding.tooth.quadrant}</td>
+                                    <td className="bg-[#f1f0f5] px-3 py-3 font-bold">
+                                        Tooth Quadrant
+                                    </td>
+                                    <td className="px-3 py-3 font-medium">
+                                        {tooth?.quadrant}
+                                    </td>
                                 </tr>
+
                                 </tbody>
+
                             </table>
+
                         </div>
+
                     </div>
 
-
-                    <div className="border-2 border-gray-300 flex flex-col justify-center items-center p-5 min-h-60">
+                    {/* SURFACE DIAGRAM */}
+                    <div className="flex min-h-60 flex-col items-center justify-center border-2 border-black bg-white p-5">
 
                         {tooth?.number_of_surface === 5 ? (
                             <FiveSurfacee
-                                currentTooth={{...tooth, selected_surfaces: selectedSurfaces}}
+                                currentTooth={{
+                                    ...tooth,
+                                    selected_surfaces: selectedSurfaces
+                                }}
                                 onSelect={handleSurfaceSelect}
                                 skala={"200"}
                                 surfaceCondition={surfaceCondition}
@@ -277,7 +315,10 @@ const UpdateToothRecordModal = ({
                             />
                         ) : (
                             <FourSurfacee
-                                currentTooth={{...tooth,selected_surfaces: selectedSurfaces}}
+                                currentTooth={{
+                                    ...tooth,
+                                    selected_surfaces: selectedSurfaces
+                                }}
                                 onSelect={handleSurfaceSelect}
                                 skala={"200"}
                                 surfaceCondition={surfaceCondition}
@@ -289,26 +330,40 @@ const UpdateToothRecordModal = ({
 
                 </div>
 
-
+                {/* FORM */}
                 <form onSubmit={handleSubmit}>
-                    <div className="flex flex-col gap-2">
-                        <div className={"grid grid-cols-1 md:grid-cols-1 gap-4"}>
+
+                    <div className="flex flex-col gap-4">
+
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-1">
+
+                            {/* TOOTH CONDITION */}
                             <div>
-                                <label className="text-2xl font-medium">Tooth Condition</label>
-                                <select name="condition"
-                                    className="w-full select"
+
+                                <label className="mb-2 block text-lg font-bold text-black">
+                                    Tooth Condition
+                                </label>
+
+                                <select
+                                    name="condition"
+                                    className="w-full border border-black bg-white px-3 py-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                                     value={selectedCondition.id ?? ""}
                                     onChange={(e) => {
                                         const id = e.target.value;
+
                                         const selected = conditions.find(
                                             item => String(item.id) === id
                                         );
+
                                         setSelectedCondition(selected || {});
-                                    }} required>
+                                    }}
+                                    required
+                                >
 
                                     <option value="">
                                         Select Condition
                                     </option>
+
                                     {conditions.map((data) => (
                                         <option key={data.id} value={data.id}>
                                             {data.condition_code} - {data.condition_name}
@@ -316,20 +371,31 @@ const UpdateToothRecordModal = ({
                                     ))}
 
                                 </select>
+
                             </div>
 
+                            {/* TREATMENT */}
                             <div>
-                                <label className="text-2xl font-medium">Treatment</label>
-                                <select name="treatment"
-                                    className="w-full select"
+
+                                <label className="mb-2 block text-lg font-bold text-black">
+                                    Treatment
+                                </label>
+
+                                <select
+                                    name="treatment"
+                                    className="w-full border border-black bg-white px-3 py-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                                     value={selectedTreatment.id ?? ""}
                                     onChange={(e) => {
                                         const id = e.target.value;
+
                                         const selected = treatment.find(
                                             item => String(item.id) === id
                                         );
+
                                         setSelectedTreatment(selected || {});
-                                    }} required>
+                                    }}
+                                    required
+                                >
 
                                     <option value="">
                                         Select Treatment
@@ -340,41 +406,55 @@ const UpdateToothRecordModal = ({
                                             {data.procedure_name}
                                         </option>
                                     ))}
+
                                 </select>
+
                             </div>
+
                         </div>
 
+                        {/* NOTES */}
                         <div>
-                            <label className="text-2xl font-medium">Notes</label>
 
-                            <textarea name="notes" value={notes}
+                            <label className="mb-2 block text-lg font-bold text-black">
+                                Notes
+                            </label>
+
+                            <textarea
+                                name="notes"
+                                value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
-                                className="w-full h-36 border-2 border-gray-300 p-3 outline-none focus:border-blue-500 resize-none"
+                                className="h-36 w-full resize-none border-2 border-black bg-white p-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                             />
 
                         </div>
+
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+
+                    {/* FOOTER BUTTONS */}
+                    <div className="mt-5 grid grid-cols-2 gap-3 border-t border-black pt-4">
 
                         <button
                             type="button"
                             disabled={loading}
                             onClick={handleDelete}
-                            className="btn btn-error"
+                            className="border border-black bg-red-500 px-4 py-3 text-sm font-black text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            Delete
+                            {loading ? "Processing..." : "Delete"}
                         </button>
 
                         <button
                             type="submit"
                             disabled={loading}
-                            className="btn btn-primary"
+                            className="border border-black bg-[#c5f36a] px-4 py-3 text-sm font-black text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {loading ? "Updating..." : "Update"}
                         </button>
 
                     </div>
+
                 </form>
+
             </div>
         </div>
     );

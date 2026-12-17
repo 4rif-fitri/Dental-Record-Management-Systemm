@@ -9,7 +9,7 @@ import ContentCondition from "@/components/molecules/ToothCondition/ContentCondi
 import api from "@/lib/axios.js";
 import { route } from "ziggy-js";
 import Swal from "sweetalert2";
-import {alertError, alertSuccess} from "@/lib/alert.js";
+import { alertError, alertSuccess } from "@/lib/alert.js";
 
 const colorPresets = [
     { name: "Red", color: "bg-red-500", hex: "#EF4444" },
@@ -34,7 +34,6 @@ const initialForm = {
 };
 
 const ToothConditions = () => {
-
     const [conditions, setConditions] = useState([]);
     const [search, setSearch] = useState("");
 
@@ -61,7 +60,6 @@ const ToothConditions = () => {
             const data = getResponseData(response);
 
             setConditions(Array.isArray(data) ? data : []);
-
         } catch (error) {
             console.error(
                 "Failed to load conditions:",
@@ -74,7 +72,6 @@ const ToothConditions = () => {
                 text: error.response?.data?.message ||
                     "Something went wrong while loading conditions.",
             });
-
         } finally {
             setIsLoading(false);
         }
@@ -86,46 +83,37 @@ const ToothConditions = () => {
 
     // Search
     const filteredConditions = useMemo(() => {
-
         return conditions.filter((item) => {
-
             const keyword = search.toLowerCase();
 
             return (
                 item.condition_name?.toLowerCase().includes(keyword) ||
                 item.condition_code?.toLowerCase().includes(keyword)
             );
-
         });
-
     }, [conditions, search]);
 
     // Handle form input
     const handleChange = (e) => {
-
         const { name, value } = e.target;
 
         setForm(prev => ({
             ...prev,
             [name]: value
         }));
-
     };
 
     // Select preset color
     const handleSelectColor = (preset) => {
-
         setForm(prev => ({
             ...prev,
             color: preset.color,
             color_code: preset.hex
         }));
-
     };
 
     // Select custom HEX color
     const handleCustomColor = (e) => {
-
         const hex = e.target.value;
 
         setForm(prev => ({
@@ -133,21 +121,17 @@ const ToothConditions = () => {
             color: "custom",
             color_code: hex
         }));
-
     };
 
     // Open create modal
     const handleCreate = () => {
-
         setSelectedCondition(null);
         setForm(initialForm);
         setShowModal(true);
-
     };
 
     // Open update modal
     const handleEdit = (condition) => {
-
         setSelectedCondition(condition);
 
         setForm({
@@ -158,27 +142,22 @@ const ToothConditions = () => {
         });
 
         setShowModal(true);
-
     };
 
     // Close modal
     const closeModal = () => {
-
         if (isSaving) return;
 
         setShowModal(false);
         setSelectedCondition(null);
         setForm(initialForm);
-
     };
 
     // Create / Update
     const handleSubmit = async (e) => {
-
         e.preventDefault();
 
         if (!form.condition_name.trim() || !form.condition_code.trim()) {
-
             Swal.fire({
                 icon: "warning",
                 title: "Required fields",
@@ -189,7 +168,6 @@ const ToothConditions = () => {
         }
 
         if (!/^#[0-9A-Fa-f]{6}$/.test(form.color_code)) {
-
             Swal.fire({
                 icon: "warning",
                 title: "Invalid HEX color",
@@ -200,11 +178,9 @@ const ToothConditions = () => {
         }
 
         try {
-
             setIsSaving(true);
 
             if (selectedCondition) {
-
                 await api.put(
                     route("updateCondition", {
                         id: selectedCondition.id
@@ -219,9 +195,7 @@ const ToothConditions = () => {
                     timer: 1500,
                     showConfirmButton: false,
                 });
-
             } else {
-
                 await api.post(
                     route("createCondition"),
                     form
@@ -234,7 +208,6 @@ const ToothConditions = () => {
                     timer: 1500,
                     showConfirmButton: false,
                 });
-
             }
 
             setShowModal(false);
@@ -244,7 +217,6 @@ const ToothConditions = () => {
             await fetchConditions();
 
         } catch (error) {
-
             console.error(
                 "Save condition error:",
                 error.response?.data || error.message
@@ -260,18 +232,13 @@ const ToothConditions = () => {
                     : error.response?.data?.message ||
                     "Unable to save condition.",
             });
-
         } finally {
-
             setIsSaving(false);
-
         }
-
     };
 
     // Delete condition
     const handleDelete = async (condition) => {
-
         const result = await Swal.fire({
             title: "Delete Condition?",
             text: `Are you sure you want to delete "${condition.condition_name}"?`,
@@ -286,7 +253,6 @@ const ToothConditions = () => {
         if (!result.isConfirmed) return;
 
         try {
-
             await api.delete(
                 route("deleteCondition", {
                     id: condition.id
@@ -306,43 +272,40 @@ const ToothConditions = () => {
             });
 
         } catch (error) {
-
             console.error(
                 "Delete condition error:",
                 error.response?.data || error.message
             );
 
-            alertError(error.response?.data?.message || "Unable to delete condition.")
+            alertError(
+                error.response?.data?.message ||
+                "Unable to delete condition."
+            );
         }
-
     };
 
     return (
-
         <MainLayout>
-
-            <div className="w-full rounded-xl border border-gray-300 bg-white p-3 sm:p-4 text-black">
+            <div className="min-h-87.5 w-full border border-black bg-white p-3 text-black shadow-[2px_2px_0px_#000] sm:p-4">
 
                 <PageTitle title="Tooth Conditions" />
 
-                <div className="flex flex-col sm:flex-row justify-between gap-3 mt-5 mb-5">
+                <div className="mt-5 mb-5 flex flex-col justify-between gap-3 sm:flex-row">
 
                     <div className="relative w-full">
-
                         <input
                             type="text"
                             placeholder="Search condition..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full border border-black bg-white px-4 py-2.5 text-sm text-black outline-none placeholder:text-gray-400 focus:bg-[#f1f0f5]"
                         />
-
                     </div>
 
                     <button
                         type="button"
                         onClick={handleCreate}
-                        className="btn btn-primary"
+                        className="flex items-center justify-center gap-2 border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                     >
                         <span className="text-lg">+</span>
                         Add Condition
@@ -350,24 +313,24 @@ const ToothConditions = () => {
 
                 </div>
 
-                <div className="overflow-x-auto border border-gray-200 rounded-lg">
+                <div className="overflow-x-auto border border-black">
 
-                    <table className="w-full text-sm text-left">
+                    <table className="w-full text-left text-sm">
 
-                        <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
+                        <thead className="bg-[#f1f0f5] text-xs font-black uppercase text-black">
 
                         <tr>
-                            <th className="px-5 py-4 w-16">No.</th>
-                            <th className="px-5 py-4">Color</th>
-                            <th className="px-5 py-4">Condition Name</th>
-                            <th className="px-5 py-4">Condition Code</th>
-                            <th className="px-5 py-4">HEX Code</th>
-                            <th className="px-5 py-4 text-center">Actions</th>
+                            <th className="w-16 border-b border-black px-5 py-4">No.</th>
+                            <th className="border-b border-black px-5 py-4">Color</th>
+                            <th className="border-b border-black px-5 py-4">Condition Name</th>
+                            <th className="border-b border-black px-5 py-4">Condition Code</th>
+                            <th className="border-b border-black px-5 py-4">HEX Code</th>
+                            <th className="border-b border-black px-5 py-4 text-center">Actions</th>
                         </tr>
 
                         </thead>
 
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200">
 
                         {isLoading ? (
                             <LoadingCondition />
@@ -407,11 +370,8 @@ const ToothConditions = () => {
                 )}
 
             </div>
-
         </MainLayout>
-
     );
-
 };
 
 export default ToothConditions;

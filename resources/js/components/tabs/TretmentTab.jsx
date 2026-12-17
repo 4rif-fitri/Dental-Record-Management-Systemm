@@ -2,8 +2,11 @@ import BoxCondition from "../molecules/Examination/BoxCondition.jsx";
 import api from "@/lib/axios.js";
 
 const TretmentTab = ({
-    toothFinding = [], laodToothFinding,
-    setShowUpdateToothProcedure, setCurrentToothFinding }) => {
+    toothFinding = [],
+    laodToothFinding,
+    setShowUpdateToothProcedure,
+    setCurrentToothFinding
+}) => {
 
     const updateProcedureStatus = async (id,status) => {
         try {

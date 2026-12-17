@@ -109,7 +109,7 @@ const PhotoModal = ({ showAddPhoto }) => {
                         <div className="mt-7 mb-7">
 
                             <label className="block text-2xl font-medium mb-2">
-                                Notes
+                                Description
                             </label>
 
                             <textarea
