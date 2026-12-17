@@ -49,7 +49,6 @@ const colorPalette = [
 ];
 
 const Treatments = () => {
-
     const [procedures, setProcedures] = useState([]);
     const [search, setSearch] = useState("");
 
@@ -75,7 +74,6 @@ const Treatments = () => {
             setProcedures(Array.isArray(result) ? result : []);
 
         } catch (error) {
-
             console.error(
                 "Load procedures error:",
                 error.response?.data || error.message
@@ -99,46 +97,38 @@ const Treatments = () => {
 
     // SEARCH
     const filteredProcedures = useMemo(() => {
-
         const keyword = search.toLowerCase().trim();
 
         return procedures.filter((item) => {
-
             return (
                 item.procedure_code?.toLowerCase().includes(keyword) ||
                 item.procedure_name?.toLowerCase().includes(keyword) ||
                 item.procedure_description?.toLowerCase().includes(keyword) ||
                 item.procedure_type?.toLowerCase().includes(keyword)
             );
-
         });
 
     }, [procedures, search]);
 
     // HANDLE INPUT
     const handleChange = (e) => {
-
         const { name, value } = e.target;
 
         setForm(prev => ({
             ...prev,
             [name]: value
         }));
-
     };
 
     // CREATE
     const handleCreate = () => {
-
         setSelectedProcedure(null);
         setForm({ ...initialForm });
         setShowModal(true);
-
     };
 
     // EDIT
     const handleEdit = (procedure) => {
-
         setSelectedProcedure(procedure);
 
         setForm({
@@ -156,18 +146,15 @@ const Treatments = () => {
 
     // CLOSE MODAL
     const closeModal = () => {
-
         if (isSaving) return;
 
         setShowModal(false);
         setSelectedProcedure(null);
         setForm({ ...initialForm });
-
     };
 
     // CREATE / UPDATE
     const handleSubmit = async (e) => {
-
         e.preventDefault();
 
         if (!/^#[0-9A-Fa-f]{6}$/.test(form.color_code)) {
@@ -180,7 +167,6 @@ const Treatments = () => {
         }
 
         try {
-
             setIsSaving(true);
 
             const payload = {
@@ -194,7 +180,6 @@ const Treatments = () => {
             const isUpdate = Boolean(selectedProcedure);
 
             if (isUpdate) {
-
                 await api.put(
                     route("updateProcedure", {
                         id: selectedProcedure.id
@@ -203,16 +188,13 @@ const Treatments = () => {
                 );
 
             } else {
-
                 await api.post(
                     route("createProcedure"),
                     payload
                 );
-
             }
 
             setShowModal(false);
-
             setSelectedProcedure(null);
             setForm({ ...initialForm });
 
@@ -229,7 +211,6 @@ const Treatments = () => {
             });
 
         } catch (error) {
-
             console.error(
                 "Save procedure error:",
                 error.response?.data || error.message
@@ -247,16 +228,12 @@ const Treatments = () => {
             });
 
         } finally {
-
             setIsSaving(false);
-
         }
-
     };
 
     // DELETE
     const handleDelete = async (procedure) => {
-
         const result = await Swal.fire({
             title: "Delete Treatment?",
             text: `Are you sure you want to delete "${procedure.procedure_name}"?`,
@@ -271,7 +248,6 @@ const Treatments = () => {
         if (!result.isConfirmed) return;
 
         try {
-
             await api.delete(
                 route("deleteProcedure", {
                     id: procedure.id
@@ -291,7 +267,6 @@ const Treatments = () => {
             });
 
         } catch (error) {
-
             console.error(
                 "Delete procedure error:",
                 error.response?.data || error.message
@@ -303,16 +278,12 @@ const Treatments = () => {
                 text: error.response?.data?.message ||
                     "Unable to delete treatment. It may be used in existing dental records.",
             });
-
         }
-
     };
 
     return (
-
         <MainLayout>
-
-            <div className="w-full rounded-xl border border-gray-300 bg-white p-3 sm:p-4 text-black">
+            <div className="w-full min-h-87.5 border border-black bg-white p-3 text-black shadow-[2px_2px_0px_#000] sm:p-4">
 
                 <PageTitle title="Treatments" />
 
@@ -320,21 +291,19 @@ const Treatments = () => {
                 <div className="mt-5 mb-5 flex flex-col justify-between gap-3 sm:flex-row">
 
                     <div className="relative w-full">
-
                         <input
                             type="text"
                             placeholder="Search treatment..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full border border-black bg-white px-4 py-2.5 text-sm text-black outline-none placeholder:text-gray-400 focus:bg-[#f1f0f5]"
                         />
-
                     </div>
 
                     <button
                         type="button"
                         onClick={handleCreate}
-                        className="btn btn-primary"
+                        className="border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                     >
                         + Add Treatment
                     </button>
@@ -342,36 +311,30 @@ const Treatments = () => {
                 </div>
 
                 {/* TABLE */}
-                <div className="overflow-x-auto rounded-lg border border-gray-200">
+                <div className="overflow-x-auto border border-black">
 
                     <table className="w-full text-left text-sm">
 
-                        <thead className="bg-gray-50 text-xs uppercase text-gray-600">
-                            <tr>
-                                <th className="px-5 py-4">No.</th>
-                                <th className="px-5 py-4">Color</th>
-                                <th className="px-5 py-4">Treatment Code</th>
-                                <th className="px-5 py-4">Treatment Name</th>
-                                <th className="px-5 py-4">Type</th>
-                                <th className="px-5 py-4">Fee (RM)</th>
-                                <th className="px-5 py-4 text-center">Actions</th>
-                            </tr>
+                        <thead className="bg-[#f1f0f5] text-xs font-black uppercase text-black">
+                        <tr>
+                            <th className="border-b border-black px-5 py-4">No.</th>
+                            <th className="border-b border-black px-5 py-4">Color</th>
+                            <th className="border-b border-black px-5 py-4">Treatment Code</th>
+                            <th className="border-b border-black px-5 py-4">Treatment Name</th>
+                            <th className="border-b border-black px-5 py-4">Type</th>
+                            <th className="border-b border-black px-5 py-4">Fee (RM)</th>
+                            <th className="border-b border-black px-5 py-4 text-center">Actions</th>
+                        </tr>
                         </thead>
 
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200">
 
                         {isLoading ? (
-
                             <Loadingtreatment />
-
                         ) : filteredProcedures.length === 0 ? (
-
                             <Notreatmentsfound />
-
                         ) : (
-
                             filteredProcedures.map((procedure, index) => (
-
                                 <ContentTreatment
                                     key={procedure.id}
                                     index={index}
@@ -379,9 +342,7 @@ const Treatments = () => {
                                     handleEdit={handleEdit}
                                     handleDelete={handleDelete}
                                 />
-
                             ))
-
                         )}
 
                         </tbody>
@@ -392,7 +353,6 @@ const Treatments = () => {
 
                 {/* MODAL */}
                 {showModal && (
-
                     <TreatmentModal
                         selectedProcedure={selectedProcedure}
                         closeModal={closeModal}
@@ -403,15 +363,11 @@ const Treatments = () => {
                         handleSubmit={handleSubmit}
                         form={form}
                     />
-
                 )}
 
             </div>
-
         </MainLayout>
-
     );
-
 };
 
 export default Treatments;

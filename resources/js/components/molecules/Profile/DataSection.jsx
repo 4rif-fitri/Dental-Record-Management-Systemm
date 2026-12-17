@@ -1,36 +1,41 @@
+
 import InfoRow from "@/components/atom/InfoRow.jsx";
 import React from "react";
 import PageTitle from "@/components/atom/PageTitle.jsx";
 
-const DataSection = ({userProfile, setShowPopup}) => {
+const DataSection = ({ userProfile, setShowPopup }) => {
     return (
-        <div className="grid grid-cols-1 items-start gap-5 w-full">
-            <section className="rounded-2xl border border-gray-200 bg-white p-2 sm:p-6">
-                <div className="mb-5 flex justify-between">
+            <section>
+
+                <div className="mb-5 flex justify-between border-b border-black pb-4">
                     <PageTitle title={"My Profile"} />
 
-                    <button type="button"
-                            className="btn btn-primary"
-                            onClick={() => setShowPopup(true)}>
+                    <button
+                        type="button"
+                        className="border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                        onClick={() => setShowPopup(true)}
+                    >
                         Edit Profile
                     </button>
                 </div>
-                <div className="space-y-1 w-full grid sm:grid-cols-2 grid-cols-1">
+
+                <div className="grid w-full grid-cols-1 space-y-1 sm:grid-cols-2">
                     <div>
-                        <InfoRow label="Full Name" value={userProfile?.name}/>
-                        <InfoRow label="Ic/Passport" value={userProfile?.ic_passport}/>
-                        <InfoRow label="Gender" value={userProfile?.gender}/>
-                        <InfoRow label="Phone Number" value={userProfile?.phone_number}/>
-                        <InfoRow label="Role" value={userProfile?.role}/>
+                        <InfoRow label="Full Name" value={userProfile?.name} />
+                        <InfoRow label="Ic/Passport" value={userProfile?.ic_passport} />
+                        <InfoRow label="Gender" value={userProfile?.gender} />
+                        <InfoRow label="Phone Number" value={userProfile?.phone_number} />
+                        <InfoRow label="Role" value={userProfile?.role} />
                     </div>
+
                     <div>
-                        <InfoRow label="Student/Staff ID" value={userProfile?.student_staff_id}/>
-                        <InfoRow label="Email Address" value={userProfile?.email}/>
+                        <InfoRow label="Student/Staff ID" value={userProfile?.student_staff_id} />
+                        <InfoRow label="Email Address" value={userProfile?.email} />
                     </div>
                 </div>
-            </section>
-        </div>
-    )
-}
 
-export default DataSection
+            </section>
+    );
+};
+
+export default DataSection;

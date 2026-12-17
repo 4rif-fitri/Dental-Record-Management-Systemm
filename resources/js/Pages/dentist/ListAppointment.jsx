@@ -523,16 +523,18 @@ const ListAppointment = () => {
         }
     };
 
+
     return (
         <MainLayout>
+            <div className="min-h-87.5 w-full border border-black bg-white p-3 text-black shadow-[2px_2px_0px_#000] sm:p-4">
 
-            <div className="w-full rounded-2xl border border-gray-200 bg-white p-6 text-black">
+                <div className="mb-5 border-b border-black pb-4">
+                    <PageTitle title="Appointment List" />
+                </div>
 
-                <PageTitle title="Appointment List" />
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_400px]">
 
-                <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,3fr)_400px]">
-
-                    <div className="min-w-0 rounded-lg">
+                    <div className="min-w-0">
 
                         <AppointmentNavigation
                             handlePreviousWeek={handlePreviousWeek}
@@ -542,7 +544,7 @@ const ListAppointment = () => {
                             handleNextWeek={handleNextWeek}
                         />
 
-                        <div className="w-full overflow-x-auto">
+                        <div className="mt-3 w-full overflow-x-auto border border-black bg-white">
 
                             {loading ? (
                                 <Loading />
@@ -557,22 +559,25 @@ const ListAppointment = () => {
 
                         </div>
 
-                        <div className="flex justify-end mb-3">
-                            <button type="button" onClick={handleGenerateWeeklyAppointments}
-                                    className="btn btn-primary">
+                        <div className="mb-3 mt-4 flex justify-end">
+                            <button
+                                type="button"
+                                onClick={handleGenerateWeeklyAppointments}
+                                className="border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                            >
                                 Generate Weekly Appointments
                             </button>
                         </div>
 
                     </div>
 
-                    <div className="overflow-hidden rounded-lg border border-gray-200">
+                    <div className="overflow-hidden border border-black bg-white">
 
-                        <h2 className="border-b border-gray-200 px-3 py-3 text-xl font-semibold">
+                        <h2 className="border-b border-black bg-[#f1f0f5] px-4 py-3 text-base font-black text-black">
                             Appointment Detail
                         </h2>
 
-                        <div className="space-y-4 p-3">
+                        <div className="space-y-4 p-4">
 
                             {currentStatus === "Booked" ? (
                                 <AppointmenStatusBooked
@@ -593,9 +598,9 @@ const ListAppointment = () => {
                 </div>
 
             </div>
-
         </MainLayout>
     );
+
 };
 
 export default ListAppointment;

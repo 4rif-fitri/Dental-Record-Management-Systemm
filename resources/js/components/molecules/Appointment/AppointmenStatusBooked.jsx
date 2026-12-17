@@ -1,15 +1,15 @@
 
 const AppointmenStatusBooked = ({ selectedAppointment, handleStatusChange }) => {
-    console.log(selectedAppointment)
+    console.log(selectedAppointment);
 
     if (!selectedAppointment) return null;
 
     return (
         <>
-            <div className="grid grid-cols-[90px_minmax(0,1fr)] items-center gap-2 text-sm">
-                <span>Status</span>
+            <div className="grid grid-cols-[90px_minmax(0,1fr)] items-center gap-2 text-sm text-black">
+                <span className="font-bold">Status</span>
 
-                <div className="bg-blue-100 px-2 py-2 text-center text-xs text-blue-700">
+                <div className="border border-black bg-blue-100 px-2 py-2 text-center text-xs font-bold text-blue-800">
                     {selectedAppointment.status}
                 </div>
             </div>
@@ -25,10 +25,15 @@ const AppointmenStatusBooked = ({ selectedAppointment, handleStatusChange }) => 
             ].map(([label, value]) => (
                 <div
                     key={label}
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 text-xs"
+                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 border-b border-gray-200 py-2 text-xs text-black"
                 >
-                    <span>{label}</span>
-                    <span className="break-words">{value || "-"}</span>
+                    <span className="font-semibold text-gray-600">
+                        {label}
+                    </span>
+
+                    <span className="break-words font-medium">
+                        {value || "-"}
+                    </span>
                 </div>
             ))}
 
@@ -38,7 +43,7 @@ const AppointmenStatusBooked = ({ selectedAppointment, handleStatusChange }) => 
                         <button
                             type="button"
                             onClick={() => handleStatusChange("Reject")}
-                            className="min-w-[100px] flex-1 rounded-md bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600"
+                            className="min-w-[100px] flex-1 border border-black bg-red-500 px-4 py-2 text-sm font-bold text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                         >
                             Reject
                         </button>
@@ -46,7 +51,7 @@ const AppointmenStatusBooked = ({ selectedAppointment, handleStatusChange }) => 
                         <button
                             type="button"
                             onClick={() => handleStatusChange("Accept")}
-                            className="min-w-[100px] flex-1 rounded-md bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700"
+                            className="min-w-[100px] flex-1 border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                         >
                             Accept
                         </button>

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import MainLayout from "../../layout/mainLayout";
 import { route } from "ziggy-js";
@@ -255,23 +256,26 @@ const Examination = () => {
             )}
 
             {/* PRINT AREA */}
-            <div className="w-full h-auto rounded-xl border border-gray-300 bg-white p-3 sm:p-4 text-black print-container">
-                {/* PAGE TITLE + PRINT BUTTON */}
-                <div className="flex justify-between items-center examination-heading">
+            <div className="print-container w-full border border-black bg-white p-4 text-black shadow-[2px_2px_0px_#000] sm:p-5">
+
+                {/* PAGE TITLE */}
+                <div className="examination-heading flex items-center justify-between border-b border-black pb-4">
                     <PageTitle title={"Patients Examination"} />
-{/*
+
+                    {/*
                     <button
                         type="button"
                         onClick={handlePrint}
-                        className="btn btn-primary no-print"
+                        className="no-print flex items-center gap-2 border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
                     >
-                        <i className="fa-solid fa-print mr-2"></i>
+                        <i className="fa-solid fa-print"></i>
                         Print Examination
-                    </button> */}
-
+                    </button>
+                    */}
                 </div>
 
-                <div className="mb-2 p-4 flex flex-col gap-2 rounded-lg">
+                <div className="mb-2 flex flex-col gap-4 p-2 sm:p-4">
+
                     {/* MAIN TABS */}
                     <div className="no-print">
                         <TabsHeader
@@ -283,7 +287,7 @@ const Examination = () => {
 
                     {/* CONDITION 2D / 3D SELECTOR */}
                     {activeTab === "condition" && (
-                        <div className="grid grid-cols-2 items-center mb-8 no-print">
+                        <div className="no-print mb-4 grid grid-cols-2 gap-2">
                             {conditionTab.map((tab) => (
                                 <button
                                     key={tab.text}
@@ -291,10 +295,10 @@ const Examination = () => {
                                     onClick={() =>
                                         setConditionStatus(tab.label)
                                     }
-                                    className={`btn w-full border border-1 ${
+                                    className={`w-full border border-black px-4 py-2 text-sm font-bold transition ${
                                         conditionStatus === tab.label
-                                            ? "btn-primary"
-                                            : "bg-white text-black border"
+                                            ? "bg-[#c5f36a] text-black shadow-[2px_2px_0px_#000]"
+                                            : "bg-white text-gray-600 hover:bg-[#f1f0f5]"
                                     }`}
                                 >
                                     {tab.text}
@@ -304,7 +308,8 @@ const Examination = () => {
                     )}
 
                     {/* TAB CONTENT */}
-                    <div className="w-full h-auto bg-white rounded mt-2 print-tab-content">
+                    <div className="print-tab-content mt-2 min-h-[200px] w-full border border-black bg-white p-3 sm:p-4">
+
                         {/* PATIENT DETAILS */}
                         {activeTab === "patient" && (
                             <PatientDetails
@@ -370,7 +375,10 @@ const Examination = () => {
                 {/* TREATMENT RECORDS */}
                 {activeTab === "treatment" && (
                     <>
-                        <PenandaWarna treatment={treatment} type="treatment" />
+                        <PenandaWarna
+                            treatment={treatment}
+                            type="treatment"
+                        />
 
                         <Tretment
                             toothFinding={toothFinding}
@@ -400,7 +408,9 @@ const Examination = () => {
                                 setShowUpdateToothCondition={
                                     setShowUpdateToothCondition
                                 }
-                                setCurrentToothFinding={setCurrentToothFinding}
+                                setCurrentToothFinding={
+                                    setCurrentToothFinding
+                                }
                             />
                         </div>
                     </>

@@ -1,4 +1,5 @@
-const AppointmentTableContent = ({days,handleClickDetail,}) => {
+
+const AppointmentTableContent = ({ days, handleClickDetail }) => {
 
     const times = [
         "08:00", "09:00", "10:00",
@@ -8,13 +9,16 @@ const AppointmentTableContent = ({days,handleClickDetail,}) => {
 
     const getStatusStyle = (status) => {
         if (status === "Available")
-            return "bg-green-100 text-green-600";
+            return "border border-black bg-[#c5f36a] text-black";
+
         if (status === "Booked")
-            return "bg-blue-100 text-blue-700";
+            return "border border-black bg-blue-100 text-blue-800";
+
         if (status === "Unavailable")
-            return "bg-red-100 text-red-600";
+            return "border border-black bg-red-100 text-red-700";
+
         if (status === "None")
-            return "bg-gray-200 text-gray-700";
+            return "border border-black bg-[#f1f0f5] text-gray-600";
     };
 
     const formatDisplayDate = (date) => {
@@ -26,20 +30,21 @@ const AppointmentTableContent = ({days,handleClickDetail,}) => {
     };
 
     return (
-        <table className="w-full min-w-[700px] table-fixed border-collapse text-center text-sm">
+        <table className="w-full min-w-[700px] table-fixed border-collapse text-center text-sm text-black">
+
             <thead>
-            <tr className="bg-gray-200">
-                <th className="w-[88px] border border-gray-300 px-2 py-4 text-lg font-normal">
+            <tr className="bg-[#f1f0f5]">
+                <th className="w-[88px] px-2 py-4 text-lg font-black">
                     Time
                 </th>
 
                 {days.map((day) => (
                     <th
                         key={day.date}
-                        className="border border-gray-300 px-1 py-3 font-normal"
+                        className="px-1 py-3 font-black"
                     >
                         <div>{day.name}</div>
-                        <div className="text-xs">
+                        <div className="text-xs font-medium text-gray-600">
                             {formatDisplayDate(day.date)}
                         </div>
                     </th>
@@ -49,8 +54,9 @@ const AppointmentTableContent = ({days,handleClickDetail,}) => {
 
             <tbody>
             {times.map((time) => (
-                <tr key={time}>
-                    <td className="border border-gray-300 px-1 py-2 text-base">
+                <tr key={time} className="bg-white">
+
+                    <td className="px-1 py-2 text-base font-bold">
                         {time}
                     </td>
 
@@ -70,7 +76,7 @@ const AppointmentTableContent = ({days,handleClickDetail,}) => {
                         return (
                             <td
                                 key={day.date}
-                                className="border border-gray-200 p-1"
+                                className="border border-black p-1"
                             >
                                 <button
                                     type="button"
@@ -81,16 +87,18 @@ const AppointmentTableContent = ({days,handleClickDetail,}) => {
                                             time
                                         )
                                     }
-                                    className={`w-full cursor-pointer whitespace-nowrap px-1 py-2 text-xs btn-appointment ${getStatusStyle(displayStatus)}`}
+                                    className={`btn-appointment w-full cursor-pointer whitespace-nowrap px-1 py-2 text-xs font-bold transition hover:brightness-95 ${getStatusStyle(displayStatus)}`}
                                 >
                                     {displayStatus}
                                 </button>
                             </td>
                         );
                     })}
+
                 </tr>
             ))}
             </tbody>
+
         </table>
     );
 };
