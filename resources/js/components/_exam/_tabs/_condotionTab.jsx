@@ -16,10 +16,6 @@ const _treatmentTab = ({
     const [teeth, setTeeth] = useState([]);
     const [selectedDentition, setSelectedDentition] = useState("all");
 
-    // =========================================
-    // TOOTH NUMBERS
-    // =========================================
-
     const primaryNumbers = [
         55, 54, 53, 52, 51,
         61, 62, 63, 64, 65,
@@ -40,19 +36,19 @@ const _treatmentTab = ({
         31, 32, 33, 34, 35, 36, 37, 38,
     ];
 
-    // =========================================
-    // GET TREATMENT FINDINGS
-    // =========================================
-
     const treatmentFindings = useMemo(() => {
-        return (toothFinding ?? []).filter(
-            finding => finding.type === "Condition"
-        );
-    }, [toothFinding]);
+        return (toothFinding ?? []).filter(finding => {
+            if (finding.type === "Condition") {
+                return finding.condition != null;
+            }
 
-    // =========================================
-    // FETCH ALL TEETH
-    // =========================================
+            if (finding.type === "Treatment") {
+                return finding.procedure?.condition != null;
+            }
+
+            return false;
+        });
+    }, [toothFinding]);
 
     useEffect(() => {
         let isMounted = true;
@@ -76,10 +72,6 @@ const _treatmentTab = ({
         };
     }, []);
 
-    // =========================================
-    // GET TOOTH NUMBER FROM FINDING
-    // =========================================
-
     const getFindingToothNumber = (finding) => {
         return (
             finding.tooth?.tooth_number ??
@@ -89,16 +81,17 @@ const _treatmentTab = ({
         );
     };
 
-    // =========================================
-    // GET LATEST TREATMENT LABEL
-    // =========================================
+    const getFindingCondition = (finding) => {
+        return finding.type === "Treatment"
+            ? finding.procedure?.condition
+            : finding.condition;
+    };
 
     const treatmentLabelMap = useMemo(() => {
         const map = new Map();
 
         const sortedFindings = [...treatmentFindings].sort(
-            (a, b) =>
-                new Date(b.created_at) - new Date(a.created_at)
+            (a, b) => new Date(b.created_at) - new Date(a.created_at)
         );
 
         sortedFindings.forEach(finding => {
@@ -107,9 +100,11 @@ const _treatmentTab = ({
             if (!toothNumber) return;
 
             if (!map.has(Number(toothNumber))) {
+                const condition = getFindingCondition(finding);
+
                 map.set(Number(toothNumber), {
                     code:
-                        finding.condition?.condition_code ??
+                        condition?.condition_code ??
                         finding.procedure?.procedure_code ??
                         "",
                     finding_id: finding.id,
@@ -124,10 +119,6 @@ const _treatmentTab = ({
         return treatmentLabelMap.get(Number(toothNumber))?.code || "";
     };
 
-    // =========================================
-    // SURFACE HELPERS
-    // =========================================
-
     const getSurfaceId = (surface) => {
         return Number(
             surface.pivot?.surface_id ??
@@ -137,18 +128,16 @@ const _treatmentTab = ({
     };
 
     const getSurfaceColor = (finding, surface) => {
+        const condition = getFindingCondition(finding);
+
         return (
+            condition?.color_code ??
             finding.procedure?.color_code ??
-            finding.condition?.color_code ??
             surface.surface_condition?.color_code ??
             surface.color_code ??
             "#FFFFFF"
         );
     };
-
-    // =========================================
-    // SELECT TOOTH
-    // =========================================
 
     const onSelect = (tooth) => {
         console.log("Selected Tooth:", tooth);
@@ -156,10 +145,6 @@ const _treatmentTab = ({
         setCurrentTooth(tooth);
         setShowToothCondition(true);
     };
-
-    // =========================================
-    // RENDER TOOTH
-    // =========================================
 
     const renderTooth = (tooth) => {
         const findings = treatmentFindings.filter(
@@ -186,9 +171,10 @@ const _treatmentTab = ({
                         surface_id: surfaceId,
                         color_code: getSurfaceColor(finding, surface),
                         procedure: finding.procedure,
-                        condition: finding.condition,
+                        condition: getFindingCondition(finding),
                         surface_condition: surface.surface_condition,
                         finding_id: finding.id,
+                        type: finding.type,
                     });
                 }
             });
@@ -217,10 +203,6 @@ const _treatmentTab = ({
         );
     };
 
-    // =========================================
-    // RENDER NUMBER
-    // =========================================
-
     const renderNumber = (numbers) => {
         return numbers.map((number, index) => (
             <span
@@ -231,10 +213,6 @@ const _treatmentTab = ({
             </span>
         ));
     };
-
-    // =========================================
-    // RENDER QUADRANT
-    // =========================================
 
     const renderQuadrant = (type, quadrant) => {
         const filtered = teeth.filter(
@@ -255,10 +233,6 @@ const _treatmentTab = ({
         return ordered.map(renderTooth);
     };
 
-    // =========================================
-    // RENDER LABELS
-    // =========================================
-
     const renderLabels = (numbers) => {
         return numbers.map(number => (
             <span
@@ -270,10 +244,6 @@ const _treatmentTab = ({
             </span>
         ));
     };
-
-    // =========================================
-    // RENDER PERMANENT DUAL NUMBERS
-    // =========================================
 
     const renderDualNumber = (upperNumbers, lowerNumbers) => {
         return upperNumbers.map((number, index) => (
@@ -291,10 +261,6 @@ const _treatmentTab = ({
             </span>
         ));
     };
-
-    // =========================================
-    // LAYOUT 1: ALL DENTITION
-    // =========================================
 
     const renderAllLayout = () => (
         <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
@@ -379,10 +345,6 @@ const _treatmentTab = ({
         </div>
     );
 
-    // =========================================
-    // LAYOUT 2: PRIMARY ONLY
-    // =========================================
-
     const renderPrimaryLayout = () => (
         <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
 
@@ -452,10 +414,6 @@ const _treatmentTab = ({
         </div>
     );
 
-    // =========================================
-    // LAYOUT 3: PERMANENT ONLY
-    // =========================================
-
     const renderPermanentLayout = () => (
         <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
 
@@ -481,10 +439,6 @@ const _treatmentTab = ({
 
         </div>
     );
-
-    // =========================================
-    // MAIN RETURN
-    // =========================================
 
     const filterButtonClass = (type) =>
         `border border-black px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none ${
@@ -524,8 +478,6 @@ const _treatmentTab = ({
                 </button>
 
             </div>
-
-            {/* THREE SEPARATE LAYOUTS */}
 
             {selectedDentition === "all" && renderAllLayout()}
 

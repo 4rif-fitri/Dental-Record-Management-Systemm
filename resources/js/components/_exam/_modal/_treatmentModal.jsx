@@ -131,6 +131,7 @@ const _treatmentModal = ({
 
         } finally {
             setIsSubmitting(false);
+            handleCloseModal();
         }
     };
 

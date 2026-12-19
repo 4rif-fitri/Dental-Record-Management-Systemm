@@ -29,6 +29,14 @@ const BoxConditionCondition = ({
         setShowUpdateToothCondition(true);
     };
 
+    // Detect Treatment record
+    const isTreatment = procedure?.isTreatment === true;
+
+    // Get condition from Condition or Treatment
+    const condition = isTreatment
+        ? procedure?.procedure?.condition
+        : procedure?.condition;
+
     const isFiveSurface =
         Number(procedure?.tooth?.number_of_surface) === 5;
 
@@ -73,10 +81,31 @@ const BoxConditionCondition = ({
                             Condition:
                         </h1>
 
-                        <p className="break-words text-sm font-bold text-black">
-                            {procedure?.condition?.condition_name || "-"}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="break-words text-sm font-bold text-black">
+                                {condition?.condition_name || "-"}
+                            </p>
+
+                            {isTreatment && (
+                                <span className="border border-black bg-gray-200 px-2 py-1 text-[10px] font-bold">
+                                    TREATMENT
+                                </span>
+                            )}
+                        </div>
                     </div>
+
+                    {/* Procedure Name - Treatment only */}
+                    {isTreatment && (
+                        <div className="mb-2 grid grid-cols-1 gap-1 border-b border-gray-200 py-2 sm:grid-cols-2">
+                            <h1 className="text-sm font-semibold text-gray-500">
+                                Procedure:
+                            </h1>
+
+                            <p className="break-words text-sm font-bold text-black">
+                                {procedure?.procedure?.procedure_name || "-"}
+                            </p>
+                        </div>
+                    )}
 
                     {/* Notes */}
                     {procedure?.finding_description && (

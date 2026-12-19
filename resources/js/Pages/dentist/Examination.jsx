@@ -47,44 +47,28 @@ const Examination = () => {
         { text: "3D", label: "3D" },
     ];
 
-    const [activeTab, setActiveTab] = useState(
-        currentRole === "Dentist" ? "patient" : "patient",
-    );
-
+    const [activeTab, setActiveTab] = useState(currentRole === "Dentist" ? "patient" : "patient",);
     const [patientDetails, setPatientDetails] = useState("");
     const [isLoading, setIsLoading] = useState(true);
-
     const isSigned = Boolean(patientDetails?.consent_sign_url);
-
     const [toothFinding, setToothFinding] = useState([]);
-
-    const [showUpdateToothProcedure, setShowUpdateToothProcedure] =
-        useState(false);
-
+    const [showUpdateToothProcedure, setShowUpdateToothProcedure] = useState(false);
     const [currentToothFinding, setCurrentToothFinding] = useState(null);
-
     const [showToothProcedure, setShowToothProcedure] = useState(false);
     const [currentTooth, setCurrentTooth] = useState(null);
-
     const [conditions, setConditions] = useState([]);
     const [treatment, setTreatment] = useState([]);
     const [surfaces, setSurfaces] = useState([]);
     const [surfaceCondition, setSurfaceCondition] = useState([]);
-
     const [medicines, setMedicines] = useState([]);
     const [tooth, setTooth] = useState([]);
     const [examinationMedicine, setExaminationMedicine] = useState([]);
-
     const [showToothCondition, setShowToothCondition] = useState(false);
-    const [showUpdateToothCondition, setShowUpdateToothCondition] =
-        useState(false);
-
+    const [showUpdateToothCondition, setShowUpdateToothCondition] = useState(false);
     const [showAddMedicine, setShowAddMedicine] = useState(false);
     const [selectedMedicine, setSelectedMedicine] = useState(null);
-
     const [conditionStatus, setConditionStatus] = useState("2D");
 
-    // PRINT EXAMINATION
     const handlePrint = () => {
         window.print();
     };
@@ -154,7 +138,9 @@ const Examination = () => {
                 toothResponse,
                 examinationMedicineResponse,
                 surfaceConditionResponse,
+
             ] = await Promise.all([
+
                 api.get(route("getPatientById", { id })),
                 api.get(route("getAllCondition")),
                 api.get(route("getAllProcedure")),
@@ -164,6 +150,7 @@ const Examination = () => {
                 api.get(route("getAllTooth")),
                 api.get(route("getExaminationMedicineByPatientId", { id })),
                 api.get(route("getAllSurfaceCondition")),
+
             ]);
 
             setPatientDetails(patientResponse.data);
@@ -175,6 +162,7 @@ const Examination = () => {
             setTooth(toothResponse.data);
             setExaminationMedicine(examinationMedicineResponse.data ?? []);
             setSurfaceCondition(surfaceConditionResponse.data);
+
         } catch (error) {
             console.error(
                 "Error fetching examination data:",
@@ -244,7 +232,6 @@ const Examination = () => {
                 />
             )}
 
-            {/* UPDATE CONDITION MODAL */}
             {showUpdateToothCondition && (
                 <_updateConditionModal
                     setShowUpdateToothCondition={setShowUpdateToothCondition}
@@ -325,9 +312,7 @@ const Examination = () => {
                                     <div className="condition-print-content">
                                         <_condotionTab
                                             toothFinding={toothFinding}
-                                            setShowToothCondition={
-                                                setShowToothCondition
-                                            }
+                                            setShowToothCondition={setShowToothCondition}
                                             setCurrentTooth={setCurrentTooth}
                                             currentTooth={currentTooth}
                                         />
@@ -371,7 +356,6 @@ const Examination = () => {
                         )}
                     </div>
                 </div>
-
                 {/* TREATMENT RECORDS */}
                 {activeTab === "treatment" && (
                     <>
@@ -391,7 +375,6 @@ const Examination = () => {
                     </>
                 )}
 
-                {/* CONDITION LEGEND + RECORDS */}
                 {activeTab === "condition" && (
                     <>
                         <div className="condition-legend-print">

@@ -21,16 +21,26 @@ const _updateConditionModal = ({
     const [notes, setNotes] = useState("");
     const [loading, setLoading] = useState(false);
 
-    // Initialize existing condition data
+    // Detect Treatment
+    const isTreatment = currentToothFinding?.type === "Treatment";
+
+    // Get condition from correct relationship
+    const condition = isTreatment
+        ? currentToothFinding?.procedure?.condition
+        : currentToothFinding?.condition;
+
+    // Initialize existing data
     useEffect(() => {
 
         if (!currentToothFinding) return;
 
-        const existingCondition = conditions.find(
-            (item) =>
-                Number(item.id) ===
-                Number(currentToothFinding.condition_id)
-        );
+        const existingCondition = isTreatment
+            ? condition
+            : conditions.find(
+                (item) =>
+                    Number(item.id) ===
+                    Number(currentToothFinding.condition_id)
+            );
 
         setSelectedCondition(existingCondition || {});
 
@@ -56,6 +66,9 @@ const _updateConditionModal = ({
 
     // Toggle surface selection
     const handleSurfaceSelect = (surfaceId) => {
+
+        // Treatment cannot change surfaces
+        if (isTreatment) return;
 
         setSelectedSurfaces((prev) => {
 
@@ -97,6 +110,9 @@ const _updateConditionModal = ({
 
     // Delete condition finding
     const handleDelete = async () => {
+
+        // Prevent deleting Treatment
+        if (isTreatment) return;
 
         const result = await Swal.fire({
             icon: "warning",
@@ -155,6 +171,9 @@ const _updateConditionModal = ({
     const handleSubmit = async (e) => {
 
         e.preventDefault();
+
+        // Prevent updating Treatment
+        if (isTreatment) return;
 
         if (!selectedCondition.id) {
             Swal.fire({
@@ -252,9 +271,17 @@ const _updateConditionModal = ({
                 {/* HEADER */}
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-black pb-4">
 
-                    <h2 className="text-2xl font-black text-black sm:text-3xl">
-                        Update Condition
-                    </h2>
+                    <div>
+                        <h2 className="text-2xl font-black text-black sm:text-3xl">
+                            {isTreatment ? "Treatment Detail" : "Update Condition"}
+                        </h2>
+
+                        {isTreatment && (
+                            <span className="mt-2 inline-block border border-black bg-gray-200 px-3 py-1 text-xs font-bold">
+                                READ ONLY - TREATMENT
+                            </span>
+                        )}
+                    </div>
 
                     <button
                         type="button"
@@ -340,7 +367,7 @@ const _updateConditionModal = ({
                     <div>
 
                         <h2 className="mb-3 text-lg font-black text-black">
-                            Select Tooth Surface
+                            Tooth Surface
                         </h2>
 
                         <div className="flex min-h-60 flex-col items-center justify-center border-2 border-black bg-white p-5">
@@ -349,7 +376,7 @@ const _updateConditionModal = ({
 
                                 <FiveSurfacee
                                     currentTooth={chartTooth}
-                                    onSelect={handleSurfaceSelect}
+                                    onSelect={isTreatment ? undefined : handleSurfaceSelect}
                                     skala="200"
                                     selectedSurface={selectedSurfaces}
                                 />
@@ -359,7 +386,7 @@ const _updateConditionModal = ({
                                 <FourSurfacee
                                     currentTooth={chartTooth}
                                     selectedSurface={selectedSurfaces}
-                                    onSelect={handleSurfaceSelect}
+                                    onSelect={isTreatment ? undefined : handleSurfaceSelect}
                                     skala="200"
                                 />
 
@@ -418,44 +445,67 @@ const _updateConditionModal = ({
                                 Condition
                             </label>
 
-                            <select
-                                name="condition"
-                                className="w-full border border-black bg-white px-3 py-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
-                                value={selectedCondition.id ?? ""}
-                                onChange={(e) => {
+                            {isTreatment ? (
 
-                                    const id = e.target.value;
+                                <div className="w-full border border-black bg-gray-100 px-3 py-3 text-sm font-bold text-black">
+                                    {condition?.condition_name || "-"}
+                                </div>
 
-                                    const selected = conditions.find(
-                                        (item) =>
-                                            String(item.id) === id
-                                    );
+                            ) : (
 
-                                    setSelectedCondition(
-                                        selected || {}
-                                    );
-                                }}
-                                required
-                            >
+                                <select
+                                    name="condition"
+                                    className="w-full border border-black bg-white px-3 py-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
+                                    value={selectedCondition.id ?? ""}
+                                    onChange={(e) => {
 
-                                <option value="">
-                                    Select Condition
-                                </option>
+                                        const id = e.target.value;
 
-                                {conditions.map((data) => (
+                                        const selected = conditions.find(
+                                            (item) =>
+                                                String(item.id) === id
+                                        );
 
-                                    <option
-                                        key={data.id}
-                                        value={data.id}
-                                    >
-                                        {data.condition_name}
+                                        setSelectedCondition(
+                                            selected || {}
+                                        );
+                                    }}
+                                    required
+                                >
+
+                                    <option value="">
+                                        Select Condition
                                     </option>
 
-                                ))}
+                                    {conditions.map((data) => (
 
-                            </select>
+                                        <option
+                                            key={data.id}
+                                            value={data.id}
+                                        >
+                                            {data.condition_name}
+                                        </option>
+
+                                    ))}
+
+                                </select>
+
+                            )}
 
                         </div>
+
+                        {/* PROCEDURE - TREATMENT ONLY */}
+                        {isTreatment && (
+                            <div>
+                                <label className="mb-2 block text-lg font-bold text-black">
+                                    Procedure
+                                </label>
+
+                                <div className="w-full border border-black bg-gray-100 px-3 py-3 text-sm font-bold text-black">
+                                    {currentToothFinding.procedure?.procedure_name || "-"}
+                                </div>
+                            </div>
+                        )}
 
                         {/* DESCRIPTION */}
                         <div>
@@ -467,11 +517,16 @@ const _updateConditionModal = ({
                             <textarea
                                 name="notes"
                                 value={notes}
+                                readOnly={isTreatment}
                                 onChange={(e) =>
                                     setNotes(e.target.value)
                                 }
                                 placeholder="Enter condition notes..."
-                                className="h-36 w-full resize-none border-2 border-black bg-white p-3 text-sm text-black outline-none focus:bg-[#f1f0f5]"
+                                className={`h-36 w-full resize-none border-2 border-black p-3 text-sm text-black outline-none ${
+                                    isTreatment
+                                        ? "cursor-not-allowed bg-gray-100"
+                                        : "bg-white focus:bg-[#f1f0f5]"
+                                }`}
                             />
 
                         </div>
@@ -479,26 +534,28 @@ const _updateConditionModal = ({
                     </div>
 
                     {/* ACTION BUTTONS */}
-                    <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {!isTreatment && (
+                        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-                        <button
-                            type="button"
-                            disabled={loading}
-                            onClick={handleDelete}
-                            className="border border-black bg-red-500 px-4 py-3 text-sm font-black text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {loading ? "Processing..." : "Delete"}
-                        </button>
+                            <button
+                                type="button"
+                                disabled={loading}
+                                onClick={handleDelete}
+                                className="border border-black bg-red-500 px-4 py-3 text-sm font-black text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {loading ? "Processing..." : "Delete"}
+                            </button>
 
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="border border-black bg-[#c5f36a] px-4 py-3 text-sm font-black text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {loading ? "Updating..." : "Update"}
-                        </button>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="border border-black bg-[#c5f36a] px-4 py-3 text-sm font-black text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {loading ? "Updating..." : "Update"}
+                            </button>
 
-                    </div>
+                        </div>
+                    )}
 
                 </form>
 

@@ -93,7 +93,8 @@ class ToothFindingController extends Controller
                 'condition',
                 'procedure',
                 'surfaces.surface',
-                'surfaces.surfaceCondition'
+                'surfaces.surfaceCondition',
+                'procedure.condition'
             ])
             ->get();
 

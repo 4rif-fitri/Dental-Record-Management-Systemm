@@ -57,18 +57,25 @@ const getToothName = (number) => {
     return `${positions[quadrant]} ${name || "Tooth"}`;
 };
 
+// Get condition from Condition or Treatment finding
+const getFindingCondition = (finding) => {
+    return finding?.type === "Treatment"
+        ? finding?.procedure?.condition
+        : finding?.condition;
+};
+
 const getFindingLabel = (finding) => {
     return (
+        getFindingCondition(finding)?.condition_name ||
         finding?.procedure?.procedure_name ||
-        finding?.condition?.condition_name ||
         "Unknown"
     );
 };
 
 const getFindingColor = (finding) => {
     return (
+        getFindingCondition(finding)?.color_code ||
         finding?.procedure?.color_code ||
-        finding?.condition?.color_code ||
         "#94a3b8"
     );
 };
@@ -149,9 +156,20 @@ const DentalChart3D = ({ toothFinding = [] }) => {
 
     const displayedTooth = hoveredTooth || clickedToothInfo;
 
+    // Include Condition and Treatment findings
     const findingsData = useMemo(() => {
         return Array.isArray(toothFinding)
-            ? toothFinding.filter(finding => finding.type === "Condition")
+            ? toothFinding.filter(finding => {
+                if (finding.type === "Condition") {
+                    return finding.condition != null;
+                }
+
+                if (finding.type === "Treatment") {
+                    return finding.procedure?.condition != null;
+                }
+
+                return false;
+            })
             : [];
     }, [toothFinding]);
 
@@ -190,15 +208,22 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                 if (!Number.isFinite(surfaceId)) return;
 
                 if (!surfaceMap.has(surfaceId)) {
-                    const surfaceCondition = surface.surface_condition || null;
+                    const surfaceCondition =
+                        surface.surface_condition || null;
+
+                    const condition = getFindingCondition(finding);
 
                     const conditionName =
                         surfaceCondition?.condition_name ||
-                        getFindingLabel(finding);
+                        condition?.condition_name ||
+                        finding.procedure?.procedure_name ||
+                        "Unknown";
 
                     const colorCode =
                         surfaceCondition?.color_code ||
-                        getFindingColor(finding);
+                        condition?.color_code ||
+                        finding.procedure?.color_code ||
+                        "#94a3b8";
 
                     surfaceMap.set(surfaceId, {
                         surface_id: surfaceId,
@@ -206,14 +231,22 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                             surface.surface?.surface_name ||
                             surface.surface_name ||
                             "Unknown",
+
                         surface_condition_id:
                             surface.surface_condition_id ?? null,
+
                         surface_condition: surfaceCondition,
+
                         finding_id: finding.id,
-                        condition: finding.condition || null,
+
+                        condition: condition,
+
                         procedure: finding.procedure || null,
+
                         condition_name: conditionName,
+
                         color_code: colorCode,
+
                         finding_type: finding.type,
                     });
                 }
@@ -252,7 +285,7 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                 position={[0, -0.175, 0]}
                 rotation={[0, 0, 0]}
                 selectedSurfaces={selectedSurfaces}
-                finding={latestCondition}
+                finding={latestCondition || latestTreatment}
                 findings={findings}
                 isSelected={selectedTooth === tooth.number}
                 hasSelection={selectedTooth !== null}
@@ -332,6 +365,7 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                     >
                         <option value="primary">Primary</option>
                         <option value="permanent">Permanent</option>
+                        <option value="all">All</option>
                     </select>
                 </div>
 
@@ -402,11 +436,10 @@ const DentalChart3D = ({ toothFinding = [] }) => {
                                 className="text-right font-bold"
                                 style={{
                                     color:
-                                        displayedTooth.finding?.condition?.color_code ||
-                                        "#94a3b8"
+                                        getFindingColor(displayedTooth.finding)
                                 }}
                             >
-                                {displayedTooth.finding?.condition?.condition_name ||
+                                {getFindingCondition(displayedTooth.finding)?.condition_name ||
                                     "No Record"}
                             </span>
                         </div>
