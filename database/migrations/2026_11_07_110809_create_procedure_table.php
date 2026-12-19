@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('color', 100);
             $table->string('color_code', 7);
             $table->double('fee')->default(0);
+            $table->foreignId('condition_id')->nullable()->constrained('condition')->onDelete('restrict');
             $table->timestamps();
         });
     }

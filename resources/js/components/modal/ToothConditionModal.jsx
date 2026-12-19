@@ -4,17 +4,13 @@ import PageTitle from "@/components/atom/PageTitle.jsx";
 
 const ToothConditionModal = ({
                                  selectedCondition,
-                                 colorPresets,
                                  handleCustomColor,
-                                 setForm,
-                                 handleSelectColor,
                                  closeModal,
                                  handleSubmit,
                                  form,
                                  handleChange,
                                  isSaving
                              }) => {
-
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
 
@@ -22,7 +18,6 @@ const ToothConditionModal = ({
 
                 {/* Modal Header */}
                 <div className="flex items-center justify-between border-b border-black px-6 py-4">
-
                     <PageTitle
                         title={selectedCondition ? "Update Condition" : "Create Condition"}
                     />
@@ -34,7 +29,6 @@ const ToothConditionModal = ({
                     >
                         &times;
                     </button>
-
                 </div>
 
                 <form onSubmit={handleSubmit}>
@@ -43,7 +37,6 @@ const ToothConditionModal = ({
 
                         {/* Condition Name */}
                         <div>
-
                             <label className="mb-1.5 block text-sm font-bold text-black">
                                 Condition Name
                             </label>
@@ -58,12 +51,10 @@ const ToothConditionModal = ({
                                 required
                                 className="w-full border border-black bg-white px-3 py-2.5 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                             />
-
                         </div>
 
                         {/* Condition Code */}
                         <div>
-
                             <label className="mb-1.5 block text-sm font-bold text-black">
                                 Condition Code
                             </label>
@@ -78,71 +69,24 @@ const ToothConditionModal = ({
                                 required
                                 className="w-full border border-black bg-white px-3 py-2.5 text-sm text-black outline-none focus:bg-[#f1f0f5]"
                             />
-
                         </div>
 
-                        {/* Select Color */}
+                        {/* Custom Color */}
                         <div>
-
-                            <label className="mb-3 block text-sm font-bold text-black">
-                                Select Color
-                            </label>
-
-                            <div className="grid grid-cols-6 gap-3">
-
-                                {colorPresets.map((preset) => (
-
-                                    <button
-                                        key={preset.color}
-                                        type="button"
-                                        title={`${preset.name} - ${preset.hex}`}
-                                        onClick={() => handleSelectColor(preset)}
-                                        className={`aspect-square w-full border-2 transition hover:scale-105 ${preset.color} ${
-                                            form.color === preset.color
-                                                ? "border-black ring-2 ring-black ring-offset-2"
-                                                : "border-gray-300"
-                                        }`}
-                                    />
-
-                                ))}
-
-                            </div>
-
-                        </div>
-
-                        {/* Custom Color / HEX Code */}
-                        <div>
-
                             <label className="mb-2 block text-sm font-bold text-black">
-                                Custom Color / HEX Code
+                                Custom Color
                             </label>
 
-                            <div className="flex gap-3">
+                            <div className="flex items-center gap-3">
 
                                 <input
                                     type="color"
-                                    value={form.color_code}
+                                    value={form.color_code || "#EF4444"}
                                     onChange={handleCustomColor}
-                                    className="h-11 w-14 cursor-pointer border border-black bg-white p-1"
-                                />
-
-                                <input
-                                    type="text"
-                                    value={form.color_code}
-                                    onChange={(e) => {
-                                        setForm(prev => ({
-                                            ...prev,
-                                            color: "custom",
-                                            color_code: e.target.value
-                                        }));
-                                    }}
-                                    placeholder="#EF4444"
-                                    maxLength={7}
-                                    className="min-w-0 flex-1 border border-black bg-white px-3 py-2 font-mono text-sm uppercase text-black outline-none focus:bg-[#f1f0f5]"
+                                    className="h-10 w-full cursor-pointer border border-black bg-white p-1"
                                 />
 
                             </div>
-
                         </div>
 
                     </div>
@@ -167,7 +111,6 @@ const ToothConditionModal = ({
                 </form>
 
             </div>
-
         </div>
     );
 };

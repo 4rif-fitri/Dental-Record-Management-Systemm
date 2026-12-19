@@ -83,7 +83,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     return (
         <>
             <aside
-                className={`fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col border-r border-black bg-[#f1f0f5] transition-transform duration-300 lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col border-r border-black bg-[#c5f36a] transition-transform duration-300 lg:translate-x-0 ${
                     sidebarOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
             >
@@ -104,7 +104,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                 </div>
 
                 <nav className="flex-1 overflow-y-auto px-3 py-5">
-                    <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-[0.15em] text-gray-500">
+                    <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-[0.15em] text-black">
                         Menu
                     </p>
 
@@ -116,8 +116,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                 onClick={() => setSidebarOpen(false)}
                                 className={`flex items-center gap-3 rounded-sm border px-3 py-2.5 text-sm transition ${
                                     isActive(item.link)
-                                        ? "border-black bg-[#c5f36a] font-bold text-black shadow-[2px_2px_0px_#000]"
-                                        : "border-transparent text-gray-700 hover:border-black hover:bg-white"
+                                        ? "border-black bg-white font-bold text-black shadow-[2px_2px_0px_#000]"
+                                        : "border-transparent text-black hover:border-black hover:bg-white"
                                 }`}
                             >
                                 <i className={`${item.icon} w-4 text-center`}></i>

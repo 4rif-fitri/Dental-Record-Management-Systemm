@@ -11,25 +11,10 @@ import { route } from "ziggy-js";
 import Swal from "sweetalert2";
 import { alertError, alertSuccess } from "@/lib/alert.js";
 
-const colorPresets = [
-    { name: "Red", color: "bg-red-500", hex: "#EF4444" },
-    { name: "Blue", color: "bg-blue-500", hex: "#3B82F6" },
-    { name: "Green", color: "bg-green-500", hex: "#22C55E" },
-    { name: "Yellow", color: "bg-yellow-500", hex: "#EAB308" },
-    { name: "Purple", color: "bg-purple-500", hex: "#A855F7" },
-    { name: "Pink", color: "bg-pink-500", hex: "#EC4899" },
-    { name: "Orange", color: "bg-orange-500", hex: "#F97316" },
-    { name: "Gray", color: "bg-gray-500", hex: "#6B7280" },
-    { name: "Teal", color: "bg-teal-500", hex: "#14B8A6" },
-    { name: "Indigo", color: "bg-indigo-500", hex: "#6366F1" },
-    { name: "Cyan", color: "bg-cyan-500", hex: "#06B6D4" },
-    { name: "Lime", color: "bg-lime-500", hex: "#84CC16" },
-];
-
 const initialForm = {
     condition_name: "",
     condition_code: "",
-    color: "bg-red-500",
+    color: "custom",
     color_code: "#EF4444",
 };
 
@@ -103,23 +88,11 @@ const ToothConditions = () => {
         }));
     };
 
-    // Select preset color
-    const handleSelectColor = (preset) => {
-        setForm(prev => ({
-            ...prev,
-            color: preset.color,
-            color_code: preset.hex
-        }));
-    };
-
-    // Select custom HEX color
     const handleCustomColor = (e) => {
-        const hex = e.target.value;
-
         setForm(prev => ({
             ...prev,
             color: "custom",
-            color_code: hex
+            color_code: e.target.value.toUpperCase()
         }));
     };
 
@@ -130,14 +103,13 @@ const ToothConditions = () => {
         setShowModal(true);
     };
 
-    // Open update modal
     const handleEdit = (condition) => {
         setSelectedCondition(condition);
 
         setForm({
             condition_name: condition.condition_name || "",
             condition_code: condition.condition_code || "",
-            color: condition.color || "bg-red-500",
+            color: "custom",
             color_code: condition.color_code || "#EF4444",
         });
 
@@ -357,10 +329,7 @@ const ToothConditions = () => {
                 {showModal && (
                     <ToothConditionModal
                         selectedCondition={selectedCondition}
-                        colorPresets={colorPresets}
                         handleCustomColor={handleCustomColor}
-                        setForm={setForm}
-                        handleSelectColor={handleSelectColor}
                         closeModal={closeModal}
                         handleSubmit={handleSubmit}
                         form={form}

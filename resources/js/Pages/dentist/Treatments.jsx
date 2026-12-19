@@ -17,7 +17,8 @@ const initialForm = {
     procedure_name: "",
     procedure_description: "",
     procedure_type: "Restorative",
-    color: "Blue",
+    condition_id: "",
+    color: "Custom",
     color_code: "#3B82F6",
     fee: 0,
 };
@@ -51,10 +52,9 @@ const colorPalette = [
 const Treatments = () => {
     const [procedures, setProcedures] = useState([]);
     const [search, setSearch] = useState("");
-
+    const [conditions, setConditions] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
-
     const [showModal, setShowModal] = useState(false);
     const [selectedProcedure, setSelectedProcedure] = useState(null);
 
@@ -91,8 +91,34 @@ const Treatments = () => {
         }
     };
 
+    const fetchConditions = async () => {
+        try {
+            const response = await api.get(
+                route("getAllCondition")
+            );
+
+            const result = response.data?.data ?? response.data;
+
+            setConditions(Array.isArray(result) ? result : []);
+
+        } catch (error) {
+            console.error(
+                "Load conditions error:",
+                error.response?.data || error.message
+            );
+
+            Swal.fire({
+                icon: "error",
+                title: "Unable to load conditions",
+                text: error.response?.data?.message ||
+                    "Something went wrong.",
+            });
+        }
+    };
+
     useEffect(() => {
         fetchProcedures();
+        fetchConditions();
     }, []);
 
     // SEARCH
@@ -127,7 +153,6 @@ const Treatments = () => {
         setShowModal(true);
     };
 
-    // EDIT
     const handleEdit = (procedure) => {
         setSelectedProcedure(procedure);
 
@@ -136,7 +161,8 @@ const Treatments = () => {
             procedure_name: procedure.procedure_name || "",
             procedure_description: procedure.procedure_description || "",
             procedure_type: procedure.procedure_type || "Restorative",
-            color: procedure.color || "Blue",
+            condition_id: procedure.condition_id ?? "",
+            color: procedure.color || "Custom",
             color_code: procedure.color_code || "#3B82F6",
             fee: procedure.fee ?? 0,
         });
@@ -173,6 +199,7 @@ const Treatments = () => {
                 ...form,
                 procedure_code: form.procedure_code.trim(),
                 procedure_name: form.procedure_name.trim(),
+                condition_id: form.condition_id || null,
                 color_code: form.color_code.toUpperCase(),
                 fee: Number(form.fee || 0),
             };
@@ -358,7 +385,7 @@ const Treatments = () => {
                         closeModal={closeModal}
                         handleChange={handleChange}
                         procedureTypes={procedureTypes}
-                        colorPalette={colorPalette}
+                        conditions={conditions}
                         isSaving={isSaving}
                         handleSubmit={handleSubmit}
                         form={form}

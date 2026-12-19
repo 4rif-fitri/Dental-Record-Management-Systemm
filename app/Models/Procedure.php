@@ -16,10 +16,16 @@ class Procedure extends Model
         'color',
         'color_code',
         'fee',
+        'condition_id',
     ];
 
     public function findings()
     {
         return $this->hasMany(ToothFinding::class, 'procedure_id');
+    }
+
+    public function condition()
+    {
+        return $this->belongsTo(Condition::class, 'condition_id');
     }
 }

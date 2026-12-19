@@ -36,9 +36,10 @@ class ProcedureController extends Controller
             'procedure_name' => ['required', 'string', 'max:100'],
             'procedure_description' => ['nullable', 'string', 'max:255'],
             'procedure_type' => ['required', 'string', 'max:100'],
+            'condition_id' => ['nullable', 'exists:condition,id'],
             'color' => ['required', 'string', 'max:100'],
             'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'fee' => 'required|numeric|min:0',
+            'fee' => ['required', 'numeric', 'min:0'],
         ]);
 
         $procedure = Procedure::create($validated);
@@ -56,9 +57,10 @@ class ProcedureController extends Controller
             'procedure_name' => ['required', 'string', 'max:100'],
             'procedure_description' => ['nullable', 'string', 'max:255'],
             'procedure_type' => ['required', 'string', 'max:100'],
+            'condition_id' => ['nullable', 'exists:condition,id'],
             'color' => ['required', 'string', 'max:100'],
             'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'fee' => 'required|numeric|min:0',
+            'fee' => ['required', 'numeric', 'min:0'],
         ]);
 
         $procedure = Procedure::findOrFail($id);
@@ -70,6 +72,7 @@ class ProcedureController extends Controller
             $procedure
         )->toJsonResponse();
     }
+
     public function deleteProcedure($id)
     {
         $procedure = Procedure::findOrFail($id);
