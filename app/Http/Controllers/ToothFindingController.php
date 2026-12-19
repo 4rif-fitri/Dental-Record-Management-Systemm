@@ -60,6 +60,7 @@ class ToothFindingController extends Controller
                 'procedure',
                 'surfaces.surface',
                 'surfaces.surfaceCondition',
+                'procedure.condition',
             ])
                 ->where('patient_id', $id)
                 ->orderBy('created_at', 'asc')

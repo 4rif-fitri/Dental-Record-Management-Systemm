@@ -12,12 +12,11 @@ export const Footer = () => {
                         <img
                             src={pku}
                             alt="UTeM Health Centre"
-                            className="h-12 w-12 object-contain"
+                            className="h-20 w-50 object-contain"
                         />
                     </div>
 
-                    <p className="text-sm font-bold text-black">
-                        UTeM Health Centre
+                    <p className="text-sm font-bold text-black pl-5">
                     </p>
                 </div>
 
@@ -71,17 +70,16 @@ export const Footer = () => {
                     <img
                         src={ftmk}
                         alt="FTMK"
-                        className="h-9 object-contain"
+                        className="h-20 object-contain"
                     />
                     <img
                         src={utem}
                         alt="UTeM"
-                        className="h-9 object-contain"
+                        className="h-20 object-contain"
                     />
                 </div>
 
                 <p className="text-xs text-gray-500">
-                    © UTeM Health Centre
                 </p>
             </div>
         </footer>

@@ -1,10 +1,9 @@
 
 import React, { useEffect, useState } from "react";
-import {route} from "ziggy-js";
+import { route } from "ziggy-js";
 import api from "@/lib/axios.js";
 
 const Report = ({ patientDetails = {} }) => {
-
     // ==============================
     // STATE
     // ==============================
@@ -20,7 +19,6 @@ const Report = ({ patientDetails = {} }) => {
     // ==============================
 
     const fetchDentalReport = async () => {
-
         if (!patientDetails?.id) return;
 
         try {
@@ -35,16 +33,9 @@ const Report = ({ patientDetails = {} }) => {
 
             const reportData = response.data;
 
-            setReportPatient(
-                reportData?.patient ?? patientDetails
-            );
-
-            setToothFinding(
-                reportData?.findings ?? []
-            );
-
+            setReportPatient(reportData?.patient ?? patientDetails);
+            setToothFinding(reportData?.findings ?? []);
         } catch (error) {
-
             console.error(
                 "Error fetching dental report:",
                 error.response?.data || error.message
@@ -54,7 +45,6 @@ const Report = ({ patientDetails = {} }) => {
                 error.response?.data?.message ||
                 "Failed to load dental report."
             );
-
         } finally {
             setIsLoading(false);
         }
@@ -102,16 +92,53 @@ const Report = ({ patientDetails = {} }) => {
         );
     }
 
-    const conditions = toothFinding.filter(
-        (item) => item.type === "Condition"
-    );
+    // ==============================
+    // FILTER FINDINGS
+    // ==============================
+
+    // Include:
+    // 1. Manually recorded Condition
+    // 2. Condition automatically linked through Treatment
+
+    const conditions = toothFinding.filter((item) => {
+        return (
+            (item.type === "Condition" && item.condition != null) ||
+            (item.type === "Treatment" &&
+                item.procedure?.condition != null)
+        );
+    });
+
+    // Treatment records for treatment plan
 
     const treatments = toothFinding.filter(
         (item) => item.type === "Treatment"
     );
 
-    const getToothDetails = (finding) => {
+    // ==============================
+    // CONDITION HELPERS
+    // ==============================
 
+    const getCondition = (finding) => {
+        if (finding?.type === "Treatment") {
+            return finding.procedure?.condition;
+        }
+
+        return finding?.condition;
+    };
+
+    const getRecordedBy = (finding) => {
+        if (finding?.type === "Treatment") {
+            return "Auto (Treatment)";
+        }
+
+        return "Doctor";
+    };
+
+    // ==============================
+    // TOOTH DETAILS
+    // ==============================
+
+    const getToothDetails = (finding) => {
         const tooth = finding?.tooth;
 
         if (!tooth) {
@@ -178,8 +205,11 @@ const Report = ({ patientDetails = {} }) => {
         };
     };
 
-    const getSurfaces = (finding) => {
+    // ==============================
+    // SURFACE
+    // ==============================
 
+    const getSurfaces = (finding) => {
         if (!finding?.surfaces?.length) {
             return "-";
         }
@@ -193,8 +223,11 @@ const Report = ({ patientDetails = {} }) => {
             .join(", ");
     };
 
-    const formatDate = (date) => {
+    // ==============================
+    // DATE
+    // ==============================
 
+    const formatDate = (date) => {
         if (!date) return "-";
 
         return new Date(date).toLocaleDateString("en-MY", {
@@ -203,6 +236,10 @@ const Report = ({ patientDetails = {} }) => {
             year: "numeric",
         });
     };
+
+    // ==============================
+    // TOTAL FEE
+    // ==============================
 
     const totalFee = treatments.reduce(
         (total, finding) => {
@@ -213,9 +250,17 @@ const Report = ({ patientDetails = {} }) => {
         0
     );
 
+    // ==============================
+    // PRINT
+    // ==============================
+
     const handlePrint = () => {
         window.print();
     };
+
+    // ==============================
+    // RENDER
+    // ==============================
 
     return (
         <div className="w-full">
@@ -267,16 +312,9 @@ const Report = ({ patientDetails = {} }) => {
                         Patient Dental Records
                     </h1>
 
-                    {/*<h2 className="text-lg font-semibold text-gray-700">*/}
-                    {/*    & TREATMENT PLAN REPORT*/}
-                    {/*</h2>*/}
-
-                    {/*<p className="text-sm text-gray-500 mt-2">*/}
-                    {/*    Patient Dental Records*/}
-                    {/*</p>*/}
-
                 </div>
 
+                {/* 1. PATIENT INFORMATION */}
                 <section className="mb-7">
 
                     <h3 className="font-semibold text-gray-800 border-b pb-2 mb-3">
@@ -285,7 +323,7 @@ const Report = ({ patientDetails = {} }) => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-1 text-sm">
 
-                        <div className={"flex gap-2"}>
+                        <div className="flex gap-2">
                             <p className="text-gray-500">
                                 Patient Name:
                             </p>
@@ -295,8 +333,8 @@ const Report = ({ patientDetails = {} }) => {
                             </p>
                         </div>
 
-                        <div className={"flex gap-2"}>
-                        <p className="text-gray-500">
+                        <div className="flex gap-2">
+                            <p className="text-gray-500">
                                 IC / Passport
                             </p>
 
@@ -305,9 +343,9 @@ const Report = ({ patientDetails = {} }) => {
                             </p>
                         </div>
 
-                        <div className={"flex gap-2"}>
+                        <div className="flex gap-2">
                             <p className="text-gray-500">
-                                    Gender
+                                Gender
                             </p>
 
                             <p className="font-medium text-gray-900">
@@ -315,7 +353,7 @@ const Report = ({ patientDetails = {} }) => {
                             </p>
                         </div>
 
-                        <div className={"flex gap-2"}>
+                        <div className="flex gap-2">
                             <p className="text-gray-500">
                                 Report Date:
                             </p>
@@ -324,16 +362,6 @@ const Report = ({ patientDetails = {} }) => {
                                 {formatDate(new Date())}
                             </p>
                         </div>
-
-                        {/*<div>*/}
-                        {/*    <p className="text-gray-500">*/}
-                        {/*        Patient ID*/}
-                        {/*    </p>*/}
-
-                        {/*    <p className="font-medium text-gray-900">*/}
-                        {/*        {reportPatient?.id || "-"}*/}
-                        {/*    </p>*/}
-                        {/*</div>*/}
 
                     </div>
                 </section>
@@ -381,6 +409,10 @@ const Report = ({ patientDetails = {} }) => {
                                 </th>
 
                                 <th className="border px-3 py-2 text-left">
+                                    Recorded By
+                                </th>
+
+                                <th className="border px-3 py-2 text-left">
                                     Date
                                 </th>
 
@@ -392,8 +424,8 @@ const Report = ({ patientDetails = {} }) => {
                             {conditions.length > 0 ? (
 
                                 conditions.map((finding) => {
-
                                     const tooth = getToothDetails(finding);
+                                    const condition = getCondition(finding);
 
                                     return (
                                         <tr key={finding.id}>
@@ -415,7 +447,7 @@ const Report = ({ patientDetails = {} }) => {
                                             </td>
 
                                             <td className="border px-3 py-2">
-                                                {finding.condition?.condition_name || "-"}
+                                                {condition?.condition_name || "-"}
                                             </td>
 
                                             <td className="border px-3 py-2">
@@ -424,6 +456,10 @@ const Report = ({ patientDetails = {} }) => {
 
                                             <td className="border px-3 py-2">
                                                 {finding.finding_description || "-"}
+                                            </td>
+
+                                            <td className="border px-3 py-2 whitespace-nowrap">
+                                                {getRecordedBy(finding)}
                                             </td>
 
                                             <td className="border px-3 py-2 whitespace-nowrap">
@@ -438,7 +474,7 @@ const Report = ({ patientDetails = {} }) => {
 
                                 <tr>
                                     <td
-                                        colSpan="8"
+                                        colSpan="9"
                                         className="border px-3 py-5 text-center text-gray-500"
                                     >
                                         No clinical findings recorded.
@@ -511,7 +547,6 @@ const Report = ({ patientDetails = {} }) => {
                             {treatments.length > 0 ? (
 
                                 treatments.map((finding) => {
-
                                     const tooth = getToothDetails(finding);
 
                                     return (
@@ -643,163 +678,105 @@ const Report = ({ patientDetails = {} }) => {
 
                 </section>
 
-                {/* SIGNATURE */}
-                {/*<section className="grid grid-cols-1 sm:grid-cols-2 gap-10 mt-14 text-sm">*/}
-
-                {/*    <div>*/}
-
-                {/*        <div className="border-b border-gray-400 h-12"></div>*/}
-
-                {/*        <p className="font-medium mt-2">*/}
-                {/*            Dentist's Signature*/}
-                {/*        </p>*/}
-
-                {/*        <p className="text-gray-500">*/}
-                {/*            Name: ______________________*/}
-                {/*        </p>*/}
-
-                {/*        <p className="text-gray-500">*/}
-                {/*            Date: _______________________*/}
-                {/*        </p>*/}
-
-                {/*    </div>*/}
-
-                {/*    <div>*/}
-
-                {/*        <div className="border-b border-gray-400 h-12"></div>*/}
-
-                {/*        <p className="font-medium mt-2">*/}
-                {/*            Patient's Signature*/}
-                {/*        </p>*/}
-
-                {/*        <p className="text-gray-500">*/}
-                {/*            Name: ______________________*/}
-                {/*        </p>*/}
-
-                {/*        <p className="text-gray-500">*/}
-                {/*            Date: _______________________*/}
-                {/*        </p>*/}
-
-                {/*    </div>*/}
-
-                {/*</section>*/}
-
-                {/* FOOTER */}
-                {/*<div className="text-center text-xs text-gray-400 border-t mt-10 pt-4">*/}
-                {/*    This report is generated from the Dental Treatment Management System.*/}
-                {/*</div>*/}
-
             </div>
 
             {/* PRINT CSS */}
             <style>{`
-@page {
-    size: A4 portrait;
-    margin: 10mm;
-}
+                @page {
+                    size: A4 portrait;
+                    margin: 10mm;
+                }
 
+                @media print {
+                    html,
+                    body {
+                        width: 210mm;
+                        min-height: 297mm;
+                    }
 
-    @media print {
+                    body * {
+                        visibility: hidden;
+                    }
 
-    html,
-    body {
-        width: 210mm;
-        min-height: 297mm;
-    }
+                    #dental-report,
+                    #dental-report * {
+                        visibility: visible;
+                    }
 
-        body * {
-            visibility: hidden;
-        }
+                    #dental-report {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 190mm;
+                        min-height: 277mm;
+                        margin: 0;
+                        padding: 0;
+                        border: none;
+                        border-radius: 0;
+                        box-shadow: none;
+                        background: white;
+                        font-size: 9px;
+                    }
 
-        #dental-report,
-        #dental-report * {
-            visibility: visible;
-        }
+                    #dental-report h1 {
+                        font-size: 17px;
+                    }
 
-        #dental-report {
-            position: absolute;
-            left: 0;
-            top: 0;
+                    #dental-report h2 {
+                        font-size: 13px;
+                    }
 
-            width: 277mm;
-            min-height: 190mm;
+                    #dental-report h3 {
+                        font-size: 11px;
+                    }
 
-            margin: 0;
-            padding: 0;
+                    #dental-report table {
+                        width: 100%;
+                        table-layout: auto;
+                        border-collapse: collapse;
+                        font-size: 8px;
+                    }
 
-            border: none;
-            border-radius: 0;
+                    #dental-report th,
+                    #dental-report td {
+                        padding: 5px 4px !important;
+                        overflow-wrap: break-word;
+                    }
 
-            box-shadow: none;
-            background: white;
+                    #dental-report section {
+                        break-inside: avoid;
+                    }
 
-            font-size: 9px;
-        }
+                    #dental-report tr {
+                        break-inside: avoid;
+                    }
 
-            #dental-report {
-        width: 190mm;
-        min-height: 277mm;
-    }
+                    #dental-report .grid {
+                        gap: 12px;
+                    }
 
-        #dental-report h1 {
-            font-size: 17px;
-        }
+                    #dental-report .mt-14 {
+                        margin-top: 25px;
+                    }
 
-        #dental-report h2 {
-            font-size: 13px;
-        }
+                    #dental-report .mt-10 {
+                        margin-top: 20px;
+                    }
 
-        #dental-report h3 {
-            font-size: 11px;
-        }
+                    #dental-report .mb-7 {
+                        margin-bottom: 15px;
+                    }
 
-        #dental-report table {
-            width: 100%;
-            table-layout: auto;
-            border-collapse: collapse;
-            font-size: 8px;
-        }
+                    #dental-report .p-5,
+                    #dental-report .sm\\\\:p-8 {
+                        padding: 0 !important;
+                    }
 
-        #dental-report th,
-        #dental-report td {
-            padding: 5px 4px !important;
-            overflow-wrap: break-word;
-        }
-
-        #dental-report section {
-            break-inside: avoid;
-        }
-
-        #dental-report tr {
-            break-inside: avoid;
-        }
-
-        #dental-report .grid {
-            gap: 12px;
-        }
-
-        #dental-report .mt-14 {
-            margin-top: 25px;
-        }
-
-        #dental-report .mt-10 {
-            margin-top: 20px;
-        }
-
-        #dental-report .mb-7 {
-            margin-bottom: 15px;
-        }
-
-        #dental-report .p-5,
-        #dental-report .sm\\:p-8 {
-            padding: 0 !important;
-        }
-
-        .print\\:hidden {
-            display: none !important;
-        }
-    }
-`}</style>
+                    .print\\\\:hidden {
+                        display: none !important;
+                    }
+                }
+            `}</style>
 
         </div>
     );

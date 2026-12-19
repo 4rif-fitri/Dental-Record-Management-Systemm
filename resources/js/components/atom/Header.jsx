@@ -32,11 +32,10 @@ export const Header = ({ setSidebarOpen }) => {
                     <i className="fa-solid fa-bars"></i>
                 </button>
             </div>
-
             <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-2 rounded-sm border border-black bg-[#c5f36a] px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                className="flex items-center gap-2 rounded-sm border border-black bg-red-500 px-4 py-2 text-sm font-bold text-white shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
             >
                 <i className="fa-solid fa-right-from-bracket"></i>
                 Logout
