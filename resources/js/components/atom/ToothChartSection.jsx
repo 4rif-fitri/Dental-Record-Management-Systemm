@@ -90,7 +90,7 @@ const ToothChartSection = ({title, toothList, columns, filteredFindings, getToot
         <ChartCard title={title}>
             {toothList.length > 0 ? (
                 <div
-                    className="grid gap-x-2 gap-y-5"
+                    className="grid"
                     style={{
                         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                     }}
