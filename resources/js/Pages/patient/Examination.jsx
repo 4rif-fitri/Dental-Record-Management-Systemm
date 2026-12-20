@@ -10,17 +10,14 @@ import PatientDetails from "@/components/tabs/PatientDetailsTab.jsx";
 import _condotionTab from "@/components/_exam/_tabs/_condotionTab.jsx";
 import _treatmentTab from "@/components/_exam/_tabs/_treatmentTab.jsx";
 import Tretment from "@/components/tabs/TretmentTab";
-import _treatmentModal from "@/components/_exam/_modal/_treatmentModal.jsx";
-import _updateTreatmentModal from "@/components/_exam/_modal/_updateTreatmentModal.jsx";
-import _conditionModal from "@/components/_exam/_modal/_conditionModal.jsx";
 import Condition from "@/components/tabs/Condition.jsx";
-import _updateConditionModal from "@/components/_exam/_modal/_updateConditionModal.jsx";
 import PenandaWarna from "@/components/molecules/Examination/PenandaWarna.jsx";
 import LoadingPage from "@/components/atom/LoadingPage.jsx";
 import MedicineModal from "@/components/modal/MedicineModal";
 import MedicineTab from "@/components/tabs/MedicineTab.jsx";
 import DentalChart3D from "@/components/tabs/DentalChart3D.jsx";
 import Report from "@/components/modal/Report.jsx";
+import PatientAnalytics from "@/components/tabs/PatientAnalytics.jsx";
 
 const Examination = () => {
 
@@ -31,6 +28,7 @@ const Examination = () => {
         { text: "condition", label: "Condition" },
         { text: "treatment", label: "Treatment" },
         // { text: "3d", label: "3D" },
+        { text: "analytics", label: "Analytics" },
         { text: "report", label: "Report" },
         // { text: "medicine", label: "Medicine" },
     ];
@@ -61,6 +59,34 @@ const Examination = () => {
     const [showAddMedicine, setShowAddMedicine] = useState(false);
     const [selectedMedicine, setSelectedMedicine] = useState(null);
     const [conditionStatus, setConditionStatus] = useState("2D");
+
+    // YEAR FILTER
+    const [selectedYear, setSelectedYear] = useState("all");
+
+// AVAILABLE YEARS
+    const availableYears = [
+        ...new Set(
+            toothFinding
+                .map((finding) => {
+                    if (!finding.created_at) return null;
+                    return String(finding.created_at).substring(0, 4);
+                })
+                .filter(Boolean)
+        ),
+    ].sort((a, b) => Number(b) - Number(a));
+
+// FILTER RECORDS
+    const filteredToothFinding =
+        selectedYear === "all"
+            ? toothFinding
+            : toothFinding.filter((finding) => {
+                if (!finding.created_at) return false;
+
+                return (
+                    String(finding.created_at).substring(0, 4) ===
+                    String(selectedYear)
+                );
+            });
 
     const laodToothFinding = async () => {
         try {
@@ -262,9 +288,34 @@ const Examination = () => {
                             ))}
 
                         </div>
+                    )}{/* YEAR FILTER - CONDITION AND TREATMENT */}
+                    {(activeTab === "condition" ||
+                        activeTab === "treatment") && (
+                        <div className="no-print mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <label
+                                htmlFor="examination-year"
+                                className="text-sm font-bold"
+                            >
+                                Filter Records by Year
+                            </label>
+
+                            <select
+                                id="examination-year"
+                                value={selectedYear}
+                                onChange={(e) => setSelectedYear(e.target.value)}
+                                className="w-full border border-black bg-white px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] outline-none focus:bg-[#f1f0f5] sm:w-48"
+                            >
+                                <option value="all">All Years</option>
+
+                                {availableYears.map((year) => (
+                                    <option key={year} value={year}>
+                                        {year}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     )}
 
-                    <div className="mt-2 h-auto w-full rounded border border-black bg-white">
 
                         {activeTab === "patient" && (
                             <PatientDetails
@@ -277,7 +328,7 @@ const Examination = () => {
                             <>
                                 {conditionStatus === "2D" && (
                                     <_condotionTab
-                                        toothFinding={toothFinding}
+                                        toothFinding={filteredToothFinding}
                                         setShowToothCondition={setShowToothCondition}
                                         setCurrentTooth={setCurrentTooth}
                                         currentTooth={currentTooth}
@@ -286,7 +337,7 @@ const Examination = () => {
 
                                 {conditionStatus === "3D" && (
                                     <DentalChart3D
-                                        toothFinding={toothFinding}
+                                        toothFinding={filteredToothFinding}
                                         onSelect={handleToothSelect}
                                     />
                                 )}
@@ -295,7 +346,7 @@ const Examination = () => {
 
                         {activeTab === "treatment" && (
                             <_treatmentTab
-                                toothFinding={toothFinding}
+                                toothFinding={filteredToothFinding}
                                 setShowToothProcedure={setShowToothProcedure}
                                 setCurrentTooth={setCurrentTooth}
                                 currentTooth={currentTooth}
@@ -315,7 +366,15 @@ const Examination = () => {
                             />
                         )}
 
-                    </div>
+                        {activeTab === "analytics" && (
+                            <PatientAnalytics
+                                toothFinding={filteredToothFinding}
+                                conditions={conditions}
+                                treatment={treatment}
+                                tooth={tooth}
+                            />
+                        )}
+
 
                 </div>
 
@@ -327,7 +386,7 @@ const Examination = () => {
                         />
 
                         <Tretment
-                            toothFinding={toothFinding}
+                            toothFinding={filteredToothFinding}
                             laodToothFinding={laodToothFinding}
                             setShowUpdateToothProcedure={setShowUpdateToothProcedure}
                             setCurrentToothFinding={setCurrentToothFinding}
@@ -343,7 +402,7 @@ const Examination = () => {
                         />
 
                         <Condition
-                            toothFinding={toothFinding}
+                            toothFinding={filteredToothFinding}
                             laodToothFinding={laodToothFinding}
                             setShowUpdateToothCondition={setShowUpdateToothCondition}
                             setCurrentToothFinding={setCurrentToothFinding}
