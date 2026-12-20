@@ -1,7 +1,7 @@
 
 const TabsHeader = ({ setActiveTab, linkTabs, activeTab }) => {
     return (
-        <div className="grid grid-cols-4 items-center border border-black bg-white text-black shadow-[2px_2px_0px_#000]">
+        <div className="grid grid-cols-5 items-center border border-black bg-white text-black shadow-[2px_2px_0px_#000]">
 
             {linkTabs.map((tab, index) => (
                 <button
