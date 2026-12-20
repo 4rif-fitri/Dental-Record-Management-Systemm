@@ -34,7 +34,10 @@ import "./examination-print.css";
 
 const Examination = () => {
     const { auth } = usePage().props;
-    const currentRole = auth?.user?.role;
+
+    // =====================================
+    // MAIN TABS
+    // =====================================
 
     const linkTabs = [
         { text: "patient", label: "Patient Details" },
@@ -50,20 +53,39 @@ const Examination = () => {
     ];
 
     const [activeTab, setActiveTab] = useState("patient");
+    const [conditionStatus, setConditionStatus] = useState("2D");
+
+    // =====================================
+    // ANALYTICS TABS
+    // =====================================
+
+    const [activeAnalyticsTab, setActiveAnalyticsTab] =
+        useState("summary");
+
+    // =====================================
+    // PATIENT STATES
+    // =====================================
 
     const [patientDetails, setPatientDetails] = useState("");
     const [isLoading, setIsLoading] = useState(true);
 
     const isSigned = Boolean(patientDetails?.consent_sign_url);
 
+    // =====================================
+    // EXAMINATION STATES
+    // =====================================
+
     const [toothFinding, setToothFinding] = useState([]);
 
     const [showUpdateToothProcedure, setShowUpdateToothProcedure] =
         useState(false);
 
-    const [currentToothFinding, setCurrentToothFinding] = useState(null);
+    const [currentToothFinding, setCurrentToothFinding] =
+        useState(null);
 
-    const [showToothProcedure, setShowToothProcedure] = useState(false);
+    const [showToothProcedure, setShowToothProcedure] =
+        useState(false);
+
     const [currentTooth, setCurrentTooth] = useState(null);
 
     const [conditions, setConditions] = useState([]);
@@ -71,18 +93,27 @@ const Examination = () => {
     const [surfaces, setSurfaces] = useState([]);
     const [surfaceCondition, setSurfaceCondition] = useState([]);
 
+    // =====================================
+    // MEDICINE STATES
+    // =====================================
+
     const [medicines, setMedicines] = useState([]);
     const [tooth, setTooth] = useState([]);
-    const [examinationMedicine, setExaminationMedicine] = useState([]);
-
-    const [showToothCondition, setShowToothCondition] = useState(false);
-    const [showUpdateToothCondition, setShowUpdateToothCondition] =
-        useState(false);
+    const [examinationMedicine, setExaminationMedicine] =
+        useState([]);
 
     const [showAddMedicine, setShowAddMedicine] = useState(false);
     const [selectedMedicine, setSelectedMedicine] = useState(null);
 
-    const [conditionStatus, setConditionStatus] = useState("2D");
+    // =====================================
+    // CONDITION STATES
+    // =====================================
+
+    const [showToothCondition, setShowToothCondition] =
+        useState(false);
+
+    const [showUpdateToothCondition, setShowUpdateToothCondition] =
+        useState(false);
 
     // =====================================
     // YEAR FILTER
@@ -90,12 +121,18 @@ const Examination = () => {
 
     const [selectedYear, setSelectedYear] = useState("all");
 
+    // =====================================
     // GET PATIENT ID FROM URL
+    // =====================================
+
     const getPatientId = () => {
         return window.location.pathname.split("/").pop();
     };
 
+    // =====================================
     // AVAILABLE YEARS
+    // =====================================
+
     const availableYears = [
         ...new Set(
             toothFinding
@@ -108,7 +145,10 @@ const Examination = () => {
         ),
     ].sort((a, b) => Number(b) - Number(a));
 
+    // =====================================
     // FILTER TOOTH FINDING BY YEAR
+    // =====================================
+
     const filteredToothFinding =
         selectedYear === "all"
             ? toothFinding
@@ -238,7 +278,6 @@ const Examination = () => {
             );
 
             setSurfaceCondition(surfaceConditionResponse.data ?? []);
-
         } catch (error) {
             console.error(
                 "Error fetching examination data:",
@@ -346,9 +385,9 @@ const Examination = () => {
                         />
                     </div>
 
-                    {/* CONDITION 2D / 3D SELECTOR */}
+                    {/* CONDITION 2D / 3D */}
                     {activeTab === "condition" && (
-                        <div className="grid grid-cols-2 items-center mb-4 no-print">
+                        <div className="mb-4 grid grid-cols-2 items-center gap-2 no-print">
                             {conditionTab.map((tab) => (
                                 <button
                                     key={tab.text}
@@ -356,10 +395,10 @@ const Examination = () => {
                                     onClick={() =>
                                         setConditionStatus(tab.label)
                                     }
-                                    className={`btn w-full border border-1 ${
+                                    className={`w-full border border-black px-4 py-2 text-sm font-bold shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none ${
                                         conditionStatus === tab.label
-                                            ? "btn-primary"
-                                            : "bg-white text-black border"
+                                            ? "bg-[#c5f36a] text-black"
+                                            : "bg-white text-black hover:bg-[#f1f0f5]"
                                     }`}
                                 >
                                     {tab.text}
@@ -368,9 +407,47 @@ const Examination = () => {
                         </div>
                     )}
 
-                    {/* YEAR FILTER - CONDITION AND TREATMENT */}
+                    {/* ANALYTICS */}
+                    {activeTab === "analytics" && (
+                        <>
+                            {/* ANALYTICS SUB TABS */}
+                            <div className="no-print grid grid-cols-2 gap-2 border-b border-black pb-3">
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setActiveAnalyticsTab("summary")
+                                    }
+                                    className={`border border-black px-4 py-3 text-sm font-bold shadow-[2px_2px_0px_#000] transition ${
+                                        activeAnalyticsTab === "summary"
+                                            ? "bg-[#c5f36a] text-black"
+                                            : "bg-white text-black hover:bg-[#f1f0f5]"
+                                    }`}
+                                >
+                                    Summary
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setActiveAnalyticsTab("tooth")
+                                    }
+                                    className={`border border-black px-4 py-3 text-sm font-bold shadow-[2px_2px_0px_#000] transition ${
+                                        activeAnalyticsTab === "tooth"
+                                            ? "bg-[#c5f36a] text-black"
+                                            : "bg-white text-black hover:bg-[#f1f0f5]"
+                                    }`}
+                                >
+                                    Tooth Summary
+                                </button>
+                            </div>
+                        </>
+                    )}
+
+                    {/* YEAR FILTER */}
                     {(activeTab === "condition" ||
-                        activeTab === "treatment") && (
+                        activeTab === "treatment" ||
+                        activeTab === "analytics") && (
                         <div className="no-print mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <label
                                 htmlFor="examination-year"
@@ -398,15 +475,13 @@ const Examination = () => {
                         </div>
                     )}
 
-                    {/* ANALYTICS */}
                     {activeTab === "analytics" && (
                         <PatientAnalytics
-                            toothFinding={toothFinding}
+                            toothFinding={filteredToothFinding}
                             conditions={conditions}
                             treatment={treatment}
                             tooth={tooth}
-                            selectedYear={selectedYear}
-                            setSelectedYear={setSelectedYear}
+                            activeAnalyticsTab={activeAnalyticsTab}
                         />
                     )}
 
@@ -452,9 +527,7 @@ const Examination = () => {
                         {activeTab === "treatment" && (
                             <_treatmentTab
                                 toothFinding={filteredToothFinding}
-                                setShowToothProcedure={
-                                    setShowToothProcedure
-                                }
+                                setShowToothProcedure={setShowToothProcedure}
                                 setCurrentTooth={setCurrentTooth}
                                 currentTooth={currentTooth}
                             />
