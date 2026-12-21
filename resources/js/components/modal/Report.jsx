@@ -4,21 +4,28 @@ import { route } from "ziggy-js";
 import api from "@/lib/axios.js";
 
 const Report = ({ patientDetails = {} }) => {
-    // ==============================
+
+    // =====================================
     // STATE
-    // ==============================
+    // =====================================
 
     const [reportPatient, setReportPatient] = useState(patientDetails);
+
     const [toothFinding, setToothFinding] = useState([]);
+    const [conditions, setConditions] = useState([]);
+    const [treatments, setTreatments] = useState([]);
+
+    const [selectedYear, setSelectedYear] = useState("all");
 
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
 
-    // ==============================
+    // =====================================
     // FETCH DENTAL REPORT API
-    // ==============================
+    // =====================================
 
     const fetchDentalReport = async () => {
+
         if (!patientDetails?.id) return;
 
         try {
@@ -31,11 +38,40 @@ const Report = ({ patientDetails = {} }) => {
                 })
             );
 
+
+
+            // API response:
+            // {
+            //   status: 200,
+            //   message: "...",
+            //   data: {
+            //      patient: {},
+            //      findings: [],
+            //      conditions: [],
+            //      treatments: []
+            //   }
+            // }
+
             const reportData = response.data;
 
-            setReportPatient(reportData?.patient ?? patientDetails);
-            setToothFinding(reportData?.findings ?? []);
+            setReportPatient(
+                reportData?.patient ?? patientDetails
+            );
+
+            setToothFinding(
+                reportData?.findings ?? []
+            );
+
+            setConditions(
+                reportData?.conditions ?? []
+            );
+
+            setTreatments(
+                reportData?.treatments ?? []
+            );
+
         } catch (error) {
+
             console.error(
                 "Error fetching dental report:",
                 error.response?.data || error.message
@@ -45,6 +81,7 @@ const Report = ({ patientDetails = {} }) => {
                 error.response?.data?.message ||
                 "Failed to load dental report."
             );
+
         } finally {
             setIsLoading(false);
         }
@@ -54,79 +91,78 @@ const Report = ({ patientDetails = {} }) => {
         fetchDentalReport();
     }, [patientDetails?.id]);
 
-    // ==============================
-    // LOADING
-    // ==============================
+    // =====================================
+    // AVAILABLE YEARS
+    // =====================================
 
-    if (isLoading) {
+    const availableYears = [
+        ...new Set(
+            toothFinding
+                .map(item => {
+                    if (!item.created_at) return null;
+
+                    return new Date(item.created_at)
+                        .getFullYear()
+                        .toString();
+                })
+                .filter(Boolean)
+        ),
+    ].sort((a, b) => Number(b) - Number(a));
+
+    // =====================================
+    // FILTER BY YEAR
+    // =====================================
+
+    const isSelectedYear = (finding) => {
+
+        if (selectedYear === "all") {
+            return true;
+        }
+
+        if (!finding.created_at) {
+            return false;
+        }
+
         return (
-            <div className="flex justify-center items-center py-12">
-                <span className="loading loading-spinner loading-md"></span>
-
-                <span className="ml-3 text-sm text-gray-500">
-                    Loading dental report...
-                </span>
-            </div>
+            new Date(finding.created_at)
+                .getFullYear()
+                .toString() === selectedYear
         );
-    }
+    };
 
-    if (error) {
-        return (
-            <div className="w-full p-4 rounded-lg border border-red-200 bg-red-50 text-red-600">
-                <p className="font-medium">
-                    Unable to load dental report
-                </p>
-
-                <p className="text-sm mt-1">
-                    {error}
-                </p>
-
-                <button
-                    type="button"
-                    onClick={fetchDentalReport}
-                    className="mt-3 px-4 py-2 bg-black text-white rounded-lg text-sm"
-                >
-                    Try Again
-                </button>
-            </div>
-        );
-    }
-
-    // ==============================
-    // FILTER FINDINGS
-    // ==============================
-
-    // Include:
-    // 1. Manually recorded Condition
-    // 2. Condition automatically linked through Treatment
-
-    const conditions = toothFinding.filter((item) => {
-        return (
-            (item.type === "Condition" && item.condition != null) ||
-            (item.type === "Treatment" &&
-                item.procedure?.condition != null)
-        );
-    });
-
-    // Treatment records for treatment plan
-
-    const treatments = toothFinding.filter(
-        (item) => item.type === "Treatment"
+    // Filter all original findings
+    const filteredToothFinding = toothFinding.filter(
+        isSelectedYear
     );
 
-    // ==============================
+    // Filter clinical findings
+    // Includes:
+    // 1. Manually recorded Condition
+    // 2. Treatment -> Procedure -> Condition
+    const filteredConditions = conditions.filter(
+        isSelectedYear
+    );
+
+    // Filter treatment plans
+    const filteredTreatments = treatments.filter(
+        isSelectedYear
+    );
+
+    // =====================================
     // CONDITION HELPERS
-    // ==============================
+    // =====================================
 
     const getCondition = (finding) => {
+
         if (finding?.type === "Treatment") {
-            return finding.procedure?.condition;
+            return finding?.procedure?.condition;
         }
 
         return finding?.condition;
     };
 
     const getRecordedBy = (finding) => {
+
         if (finding?.type === "Treatment") {
             return "Auto (Treatment)";
         }
@@ -134,11 +170,12 @@ const Report = ({ patientDetails = {} }) => {
         return "Doctor";
     };
 
-    // ==============================
+    // =====================================
     // TOOTH DETAILS
-    // ==============================
+    // =====================================
 
     const getToothDetails = (finding) => {
+
         const tooth = finding?.tooth;
 
         if (!tooth) {
@@ -205,17 +242,18 @@ const Report = ({ patientDetails = {} }) => {
         };
     };
 
-    // ==============================
+    // =====================================
     // SURFACE
-    // ==============================
+    // =====================================
 
     const getSurfaces = (finding) => {
+
         if (!finding?.surfaces?.length) {
             return "-";
         }
 
         return finding.surfaces
-            .map((item) =>
+            .map(item =>
                 item.surface?.surface_code ||
                 item.surface?.surface_name ||
                 "-"
@@ -223,11 +261,12 @@ const Report = ({ patientDetails = {} }) => {
             .join(", ");
     };
 
-    // ==============================
+    // =====================================
     // DATE
-    // ==============================
+    // =====================================
 
     const formatDate = (date) => {
+
         if (!date) return "-";
 
         return new Date(date).toLocaleDateString("en-MY", {
@@ -237,11 +276,11 @@ const Report = ({ patientDetails = {} }) => {
         });
     };
 
-    // ==============================
+    // =====================================
     // TOTAL FEE
-    // ==============================
+    // =====================================
 
-    const totalFee = treatments.reduce(
+    const totalFee = filteredTreatments.reduce(
         (total, finding) => {
             return total + Number(
                 finding.procedure?.fee ?? 0
@@ -250,71 +289,166 @@ const Report = ({ patientDetails = {} }) => {
         0
     );
 
-    // ==============================
+    // =====================================
     // PRINT
-    // ==============================
+    // =====================================
 
     const handlePrint = () => {
         window.print();
     };
 
-    // ==============================
+    // =====================================
+    // LOADING
+    // =====================================
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center py-12">
+
+                <span className="loading loading-spinner loading-md"></span>
+
+                <span className="ml-3 text-sm text-gray-500">
+                    Loading dental report...
+                </span>
+
+            </div>
+        );
+    }
+
+    // =====================================
+    // ERROR
+    // =====================================
+
+    if (error) {
+        return (
+            <div className="w-full p-4 rounded-lg border border-red-200 bg-red-50 text-red-600">
+
+                <p className="font-medium">
+                    Unable to load dental report
+                </p>
+
+                <p className="text-sm mt-1">
+                    {error}
+                </p>
+
+                <button
+                    type="button"
+                    onClick={fetchDentalReport}
+                    className="mt-3 px-4 py-2 bg-black text-white rounded-lg text-sm"
+                >
+                    Try Again
+                </button>
+
+            </div>
+        );
+    }
+
+    // =====================================
     // RENDER
-    // ==============================
+    // =====================================
 
     return (
         <div className="w-full">
 
+
             {/* HEADER ACTION */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 print:hidden">
+            <div className="no-print mb-5 space-y-3">
 
-                <div>
-                    <h2 className="text-xl font-semibold text-gray-800">
-                        Dental Clinical Report
-                    </h2>
+                {/* YEAR FILTER - ABOVE TITLE */}
+                <div className="no-print mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 
-                    <p className="text-sm text-gray-500">
-                        Clinical Examination & Treatment Plan
-                    </p>
+                    <label
+                        htmlFor="examination-year"
+                        className="text-sm font-bold"
+                    >
+                        Filter Records by Year
+                    </label>
+
+                    <select
+                        id="examination-year"
+                        value={selectedYear}
+                        onChange={(e) => setSelectedYear(e.target.value)}
+                        className="w-full border border-black bg-white px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] outline-none focus:bg-[#f1f0f5] sm:w-48"
+                    >
+                        <option value="all">All Years</option>
+
+                        {availableYears.map((year) => (
+                            <option key={year} value={year}>
+                                {year}
+                            </option>
+                        ))}
+                    </select>
+
                 </div>
 
-                <div className="flex gap-2">
+                {/* REPORT TITLE */}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-                    <button
-                        type="button"
-                        onClick={fetchDentalReport}
-                        className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
-                    >
-                        Refresh
-                    </button>
+                    <div>
+                        <h2 className="text-xl font-semibold text-gray-800">
+                            Dental Clinical Report
+                        </h2>
 
-                    <button
-                        type="button"
-                        onClick={handlePrint}
-                        className="px-4 py-2 bg-black text-white rounded-lg text-sm hover:bg-gray-800"
-                    >
-                        Print / Save PDF
-                    </button>
+                        <p className="text-sm text-gray-500">
+                            Clinical Examination & Treatment Plan
+                        </p>
+                    </div>
+
+                    <div className="flex gap-2">
+
+                        <button
+                            type="button"
+                            onClick={fetchDentalReport}
+                            className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
+                        >
+                            Refresh
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handlePrint}
+                            className="px-4 py-2 bg-black text-white rounded-lg text-sm hover:bg-gray-800"
+                        >
+                            Print / Save PDF
+                        </button>
+
+                    </div>
 
                 </div>
+
             </div>
 
-            {/* REPORT */}
+            {/* =====================================
+                REPORT
+            ===================================== */}
+
             <div
                 id="dental-report"
                 className="w-full bg-white border border-gray-200 rounded-lg p-5 sm:p-8"
             >
 
                 {/* REPORT HEADER */}
+
                 <div className="text-center pb-5 mb-6">
 
                     <h1 className="text-xl font-bold text-gray-900">
                         Patient Dental Records
                     </h1>
 
+                    <p className="mt-2 text-sm text-gray-600">
+                        Reporting Period: {
+                        selectedYear === "all"
+                            ? "All Years"
+                            : selectedYear
+                    }
+                    </p>
+
                 </div>
 
-                {/* 1. PATIENT INFORMATION */}
+                {/* =====================================
+                    1. PATIENT INFORMATION
+                ===================================== */}
+
                 <section className="mb-7">
 
                     <h3 className="font-semibold text-gray-800 border-b pb-2 mb-3">
@@ -364,9 +498,13 @@ const Report = ({ patientDetails = {} }) => {
                         </div>
 
                     </div>
+
                 </section>
 
-                {/* 2. CLINICAL FINDINGS */}
+                {/* =====================================
+                    2. CLINICAL FINDINGS
+                ===================================== */}
+
                 <section className="mb-7">
 
                     <h3 className="font-semibold text-gray-800 border-b pb-2 mb-3">
@@ -421,9 +559,10 @@ const Report = ({ patientDetails = {} }) => {
 
                             <tbody>
 
-                            {conditions.length > 0 ? (
+                            {filteredConditions.length > 0 ? (
 
-                                conditions.map((finding) => {
+                                filteredConditions.map((finding) => {
+
                                     const tooth = getToothDetails(finding);
                                     const condition = getCondition(finding);
 
@@ -468,6 +607,7 @@ const Report = ({ patientDetails = {} }) => {
 
                                         </tr>
                                     );
+
                                 })
 
                             ) : (
@@ -484,12 +624,17 @@ const Report = ({ patientDetails = {} }) => {
                             )}
 
                             </tbody>
+
                         </table>
 
                     </div>
+
                 </section>
 
-                {/* 3. TREATMENT PLAN */}
+                {/* =====================================
+                    3. TREATMENT PLAN
+                ===================================== */}
+
                 <section className="mb-7">
 
                     <h3 className="font-semibold text-gray-800 border-b pb-2 mb-3">
@@ -544,9 +689,10 @@ const Report = ({ patientDetails = {} }) => {
 
                             <tbody>
 
-                            {treatments.length > 0 ? (
+                            {filteredTreatments.length > 0 ? (
 
-                                treatments.map((finding) => {
+                                filteredTreatments.map((finding) => {
+
                                     const tooth = getToothDetails(finding);
 
                                     return (
@@ -592,6 +738,7 @@ const Report = ({ patientDetails = {} }) => {
 
                                         </tr>
                                     );
+
                                 })
 
                             ) : (
@@ -608,6 +755,7 @@ const Report = ({ patientDetails = {} }) => {
                             )}
 
                             {/* TOTAL FEE */}
+
                             <tr className="bg-gray-100 font-semibold">
 
                                 <td
@@ -624,12 +772,17 @@ const Report = ({ patientDetails = {} }) => {
                             </tr>
 
                             </tbody>
+
                         </table>
 
                     </div>
+
                 </section>
 
-                {/* 4. CLINICAL SUMMARY */}
+                {/* =====================================
+                    4. CLINICAL SUMMARY
+                ===================================== */}
+
                 <section className="mb-10">
 
                     <h3 className="font-semibold text-gray-800 border-b pb-2 mb-3">
@@ -645,7 +798,7 @@ const Report = ({ patientDetails = {} }) => {
                             </p>
 
                             <p className="text-2xl font-semibold text-gray-900">
-                                {conditions.length}
+                                {filteredConditions.length}
                             </p>
 
                         </div>
@@ -657,7 +810,7 @@ const Report = ({ patientDetails = {} }) => {
                             </p>
 
                             <p className="text-2xl font-semibold text-gray-900">
-                                {treatments.length}
+                                {filteredTreatments.length}
                             </p>
 
                         </div>
@@ -680,7 +833,10 @@ const Report = ({ patientDetails = {} }) => {
 
             </div>
 
-            {/* PRINT CSS */}
+            {/* =====================================
+                PRINT CSS
+            ===================================== */}
+
             <style>{`
                 @page {
                     size: A4 portrait;
@@ -755,24 +911,16 @@ const Report = ({ patientDetails = {} }) => {
                         gap: 12px;
                     }
 
-                    #dental-report .mt-14 {
-                        margin-top: 25px;
-                    }
-
-                    #dental-report .mt-10 {
-                        margin-top: 20px;
-                    }
-
                     #dental-report .mb-7 {
                         margin-bottom: 15px;
                     }
 
                     #dental-report .p-5,
-                    #dental-report .sm\\\\:p-8 {
+                    #dental-report .sm\\:p-8 {
                         padding: 0 !important;
                     }
 
-                    .print\\\\:hidden {
+                    .print\\:hidden {
                         display: none !important;
                     }
                 }

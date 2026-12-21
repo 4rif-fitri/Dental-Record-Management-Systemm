@@ -42,6 +42,10 @@ class ToothFindingController extends Controller
     {
         try {
 
+            // =====================================
+            // 1. GET PATIENT
+            // =====================================
+
             $patient = User::where('id', $id)
                 ->where('role', 'Patient')
                 ->first();
@@ -54,25 +58,77 @@ class ToothFindingController extends Controller
                 ], 404);
             }
 
+            // =====================================
+            // 2. GET ALL TOOTH FINDINGS
+            // =====================================
+
             $findings = ToothFinding::with([
                 'tooth',
                 'condition',
                 'procedure',
+                'procedure.condition',
                 'surfaces.surface',
                 'surfaces.surfaceCondition',
-                'procedure.condition',
             ])
                 ->where('patient_id', $id)
                 ->orderBy('created_at', 'asc')
                 ->get();
 
+            // =====================================
+            // 3. GET CLINICAL CONDITIONS
+            // =====================================
+
+            $conditions = $findings->filter(function ($finding) {
+
+                // Manually recorded condition
+                if (
+                    $finding->type === 'Condition' &&
+                    $finding->condition !== null
+                ) {
+                    return true;
+                }
+
+                // Condition automatically linked through treatment
+                if (
+                    $finding->type === 'Treatment' &&
+                    $finding->procedure?->condition !== null
+                ) {
+                    return true;
+                }
+
+                return false;
+
+            })->values();
+
+            // =====================================
+            // 4. GET TREATMENTS
+            // =====================================
+
+            $treatments = $findings
+                ->where('type', 'Treatment')
+                ->values();
+
+            // =====================================
+            // 5. RESPONSE
+            // =====================================
+
             return response()->json([
                 'status' => 200,
                 'message' => 'Dental report retrieved successfully',
+
                 'data' => [
                     'patient' => $patient,
+
+                    // All original findings
                     'findings' => $findings,
+
+                    // Condition + Treatment's Procedure Condition
+                    'conditions' => $conditions,
+
+                    // Treatment records only
+                    'treatments' => $treatments,
                 ],
+
             ], 200);
 
         } catch (\Exception $e) {
@@ -82,9 +138,9 @@ class ToothFindingController extends Controller
                 'message' => 'Failed to retrieve dental report',
                 'error' => $e->getMessage(),
             ], 500);
+
         }
     }
-
 
     public function getFindingByPatientId($id)
     {

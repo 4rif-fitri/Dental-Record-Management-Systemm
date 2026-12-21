@@ -1,17 +1,24 @@
+
 import ChartCard from "@/components/atom/ChartCard.jsx";
 import BoxFourSurfacee from "@/components/tooth/box/BoxFourSurfacee.jsx";
 import BoxFiveSurfacee from "@/components/tooth/box/BoxFiveSurfacee.jsx";
 
-const ToothChartSection = ({title, toothList, columns, filteredFindings, getToothCounts  }) => {
+const ToothChartSection = ({
+                               title,
+                               toothList,
+                               columns,
+                               filteredFindings,
+                               getToothCounts,
+                           }) => {
 
     const getFindingsByTooth = (toothId) => {
         return filteredFindings.filter(
-            (item) =>
-                Number(item.tooth_id) === Number(toothId)
+            (item) => Number(item.tooth_id) === Number(toothId)
         );
     };
 
     const renderTooth = (toothItem) => {
+
         const findings = getFindingsByTooth(toothItem.id);
 
         // Sort findings: latest record first
@@ -48,18 +55,31 @@ const ToothChartSection = ({title, toothList, columns, filteredFindings, getToot
             });
         });
 
-        const selectedSurfaces = Array.from(surfaceMap.values());
+        const selectedSurfaces = Array.from(
+            surfaceMap.values()
+        );
 
-        // Select tooth component
-        const ToothComponent = [
+        // =====================================
+        // SELECT TOOTH COMPONENT
+        // Incisor & Canine = 4 surfaces
+        // Premolar & Molar = 5 surfaces
+        // =====================================
+
+        const fourSurfaceTeeth = [
             "Central Incisor",
             "Lateral Incisor",
             "Canine",
-        ].includes(toothItem.tooth_name)
-            ? BoxFiveSurfacee
-            : BoxFourSurfacee;
+        ];
 
-        const counts = getToothCounts(toothItem.id);
+        const ToothComponent = fourSurfaceTeeth.includes(
+            toothItem.tooth_name
+        )
+            ? BoxFourSurfacee
+            : BoxFiveSurfacee;
+
+        const counts = getToothCounts
+            ? getToothCounts(toothItem.id)
+            : {};
 
         // Pass condition record to box
         const currentTooth = {
@@ -74,46 +94,63 @@ const ToothChartSection = ({title, toothList, columns, filteredFindings, getToot
                 key={toothItem.id}
                 className="min-w-0 space-y-1"
             >
+
                 {/* TOOTH SURFACE */}
                 <div className="flex justify-center">
+
                     <ToothComponent
                         currentTooth={currentTooth}
                         skala="50"
                         selectedSurface={selectedSurfaces}
                     />
+
                 </div>
+
             </div>
         );
     };
 
     return (
         <ChartCard title={title}>
+
             {toothList.length > 0 ? (
+
                 <div
                     className="grid"
                     style={{
                         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                     }}
                 >
+
                     {toothList.map((item) => (
+
                         <div
                             key={item.id}
                             className="min-w-0 text-center"
                         >
+
                             <div className="mb-2 text-xs font-black">
                                 {item.tooth_number}
                             </div>
 
                             {renderTooth(item)}
+
                         </div>
+
                     ))}
+
                 </div>
+
             ) : (
+
                 <p className="py-8 text-center text-sm text-gray-400">
                     No teeth available
                 </p>
+
             )}
+
         </ChartCard>
-    )
-}
-export default ToothChartSection
+    );
+};
+
+export default ToothChartSection;
