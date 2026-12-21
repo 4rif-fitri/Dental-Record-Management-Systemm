@@ -3,20 +3,15 @@ import ToothLineChart from "@/components/atom/ToothLineChart.jsx";
 import ToothChartSection from "@/components/atom/ToothChartSection.jsx";
 
 const ToothAnalytics = ({
-                            activeDentition,
-                            setActiveDentition,
-                            upperPermanentChart,
-                            lowerPermanent,
-                            upperPrimaryChart,
-                            upperPrimary,
-                            lowerPrimary,
-                            lowerPrimaryChart,
-                            lowerPermanentChart,
-                            upperPermanent,
-                            filteredFindings = [],
-                            getToothCounts,
-                            conditions = [],
-                        }) => {
+    activeDentition,
+    setActiveDentition,
+    lowerPermanent,
+    upperPrimary,
+    lowerPrimary,
+    upperPermanent,
+    filteredFindings = [],
+    getToothCounts,
+}) => {
 
     // ==========================================
     // GET CURRENT DENTITION TEETH
@@ -27,7 +22,6 @@ const ToothAnalytics = ({
             ? [...upperPermanent, ...lowerPermanent]
             : [...upperPrimary, ...lowerPrimary];
 
-    // Remove duplicate teeth
     const uniqueTeeth = [
         ...new Map(
             currentTeeth.map(tooth => [
@@ -38,6 +32,88 @@ const ToothAnalytics = ({
     ];
 
     // ==========================================
+    // GET CONDITION FROM FINDING
+    // ==========================================
+
+    const getFindingCondition = (finding) => {
+
+        // Treatment -> Procedure -> Condition
+        if (finding.type === "Treatment") {
+            return finding.procedure?.condition ?? null;
+        }
+
+        // Direct Condition
+        if (finding.type === "Condition") {
+            return finding.condition ?? null;
+        }
+
+        return null;
+    };
+
+    // ==========================================
+    // GET CONDITION CODE
+    // ==========================================
+
+    const getConditionCode = (finding) => {
+
+        const condition = getFindingCondition(finding);
+
+        if (!condition) {
+            return null;
+        }
+
+        return String(
+            finding.condition_code ??
+            condition.condition_code ??
+            ""
+        ).trim().toUpperCase();
+    };
+
+    // ==========================================
+    // CREATE CHART DATA
+    // ==========================================
+
+    const createToothChartData = (teeth) => {
+
+        return teeth.map((toothItem) => {
+
+            const toothFindings = filteredFindings.filter(
+                finding =>
+                    Number(finding.tooth_id) === Number(toothItem.id)
+            );
+
+            // Count direct condition + treatment linked condition
+            const conditionCount = toothFindings.filter(
+                finding => getFindingCondition(finding) !== null
+            ).length;
+
+            // Count treatment records
+            const treatmentCount = toothFindings.filter(
+                finding => finding.type === "Treatment"
+            ).length;
+
+            return {
+                tooth: toothItem.tooth_number,
+                condition: conditionCount,
+                treatment: treatmentCount,
+            };
+        });
+    };
+
+    // Generate chart data based on current filtered findings
+    const calculatedUpperPermanentChart =
+        createToothChartData(upperPermanent);
+
+    const calculatedLowerPermanentChart =
+        createToothChartData(lowerPermanent);
+
+    const calculatedUpperPrimaryChart =
+        createToothChartData(upperPrimary);
+
+    const calculatedLowerPrimaryChart =
+        createToothChartData(lowerPrimary);
+
+    // ==========================================
     // GET LATEST CONDITION CODE FOR EACH TOOTH
     // ==========================================
 
@@ -45,8 +121,8 @@ const ToothAnalytics = ({
 
         const records = filteredFindings
             .filter(record =>
-                String(record.tooth_id) === String(toothId) &&
-                record.condition_id != null
+                Number(record.tooth_id) === Number(toothId) &&
+                getFindingCondition(record) !== null
             )
             .sort((a, b) => {
                 const dateA = new Date(
@@ -60,23 +136,11 @@ const ToothAnalytics = ({
                 return dateB - dateA;
             });
 
-        const latestRecord = records[0];
-
-        if (!latestRecord) {
+        if (records.length === 0) {
             return null;
         }
 
-        const condition = conditions.find(
-            item =>
-                String(item.id) === String(latestRecord.condition_id)
-        );
-
-        return String(
-            latestRecord.condition_code ??
-            latestRecord.condition?.condition_code ??
-            condition?.condition_code ??
-            ""
-        ).trim().toUpperCase();
+        return getConditionCode(records[0]);
     };
 
     // ==========================================
@@ -94,9 +158,7 @@ const ToothAnalytics = ({
     }).length;
 
     const healthyTeeth = uniqueTeeth.filter(tooth => {
-        const code = getLatestConditionCode(tooth.id);
-
-        return code === "0";
+        return getLatestConditionCode(tooth.id) === "0";
     }).length;
 
     const remainingTeeth = Math.max(
@@ -158,11 +220,12 @@ const ToothAnalytics = ({
 
                 <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
 
-                    {statistics.map((item) => (
+                    {statistics.map(item => (
                         <div
                             key={item.title}
                             className={`border-2 border-black p-4 shadow-[3px_3px_0px_#000] ${item.color}`}
                         >
+
                             <p className="text-sm font-bold">
                                 {item.title}
                             </p>
@@ -174,6 +237,7 @@ const ToothAnalytics = ({
                             <p className="mt-1 text-xs text-gray-600">
                                 {item.description}
                             </p>
+
                         </div>
                     ))}
 
@@ -230,11 +294,13 @@ const ToothAnalytics = ({
                         Permanent Dentition
                     </h3>
 
+                    {/* UPPER PERMANENT */}
+
                     <div className="space-y-3 border-2">
 
                         <ToothLineChart
                             title="Upper Jaw - Condition & Treatment Count"
-                            data={upperPermanentChart}
+                            data={calculatedUpperPermanentChart}
                         />
 
                         <ToothChartSection
@@ -246,6 +312,8 @@ const ToothAnalytics = ({
                         />
 
                     </div>
+
+                    {/* LOWER PERMANENT */}
 
                     <div className="space-y-3 border-2">
 
@@ -259,8 +327,7 @@ const ToothAnalytics = ({
 
                         <ToothLineChart
                             title=""
-                            data={lowerPermanentChart}
-                            upperPermanentChart
+                            data={calculatedLowerPermanentChart}
                         />
 
                     </div>
@@ -279,11 +346,13 @@ const ToothAnalytics = ({
                         Primary Dentition
                     </h3>
 
+                    {/* UPPER PRIMARY */}
+
                     <div className="space-y-3 border-2">
 
                         <ToothLineChart
                             title="Upper Primary - Condition & Treatment Count"
-                            data={upperPrimaryChart}
+                            data={calculatedUpperPrimaryChart}
                         />
 
                         <ToothChartSection
@@ -295,6 +364,8 @@ const ToothAnalytics = ({
                         />
 
                     </div>
+
+                    {/* LOWER PRIMARY */}
 
                     <div className="space-y-3 border-2">
 
@@ -308,7 +379,7 @@ const ToothAnalytics = ({
 
                         <ToothLineChart
                             title=""
-                            data={lowerPrimaryChart}
+                            data={calculatedLowerPrimaryChart}
                         />
 
                     </div>

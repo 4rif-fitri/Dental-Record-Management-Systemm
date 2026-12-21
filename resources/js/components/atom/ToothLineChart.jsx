@@ -1,12 +1,24 @@
-import {CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts";
-import React from "react";
+
+import {
+    CartesianGrid,
+    Line,
+    LineChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from "recharts";
+
 import ChartCard from "@/components/atom/ChartCard.jsx";
 import EmptyChart from "@/components/atom/EmptyChart.jsx";
 
-const ToothLineChart = ({title, data}) => {
+const ToothLineChart = ({ title, data = [] }) => {
+
     return (
         <ChartCard title={title}>
+
             {data.length > 0 ? (
+
                 <ResponsiveContainer width="100%" height={180}>
 
                     <LineChart
@@ -18,7 +30,6 @@ const ToothLineChart = ({title, data}) => {
                             bottom: 5,
                         }}
                     >
-                        {/*<Legend />*/}
 
                         <CartesianGrid strokeDasharray="3 3" />
 
@@ -35,7 +46,6 @@ const ToothLineChart = ({title, data}) => {
                         />
 
                         <Tooltip />
-
 
                         <Line
                             type="monotone"
@@ -56,12 +66,19 @@ const ToothLineChart = ({title, data}) => {
                             dot={{ r: 3 }}
                             activeDot={{ r: 6 }}
                         />
+
                     </LineChart>
+
                 </ResponsiveContainer>
+
             ) : (
+
                 <EmptyChart />
+
             )}
+
         </ChartCard>
-    )
-}
-export default ToothLineChart
+    );
+};
+
+export default ToothLineChart;
