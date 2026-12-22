@@ -60,7 +60,6 @@ const Treatments = () => {
 
     const [form, setForm] = useState(initialForm);
 
-    // GET ALL PROCEDURES
     const fetchProcedures = async () => {
         try {
             setIsLoading(true);
