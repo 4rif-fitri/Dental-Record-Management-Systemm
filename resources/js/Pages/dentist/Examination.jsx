@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import MainLayout from "../../layout/mainLayout";
 import { route } from "ziggy-js";
 import api from "@/lib/axios.js";
-import { usePage } from "@inertiajs/react";
 
 import PatientAnalytics from "@/components/tabs/PatientAnalytics.jsx";
 import PageTitle from "@/components/atom/PageTitle";
@@ -33,12 +32,6 @@ import Report from "@/components/modal/Report.jsx";
 import "./examination-print.css";
 
 const Examination = () => {
-    const { auth } = usePage().props;
-
-    // =====================================
-    // MAIN TABS
-    // =====================================
-
     const linkTabs = [
         { text: "patient", label: "Patient Details" },
         { text: "condition", label: "Condition" },
@@ -54,76 +47,27 @@ const Examination = () => {
 
     const [activeTab, setActiveTab] = useState("patient");
     const [conditionStatus, setConditionStatus] = useState("2D");
-
-    // =====================================
-    // ANALYTICS TABS
-    // =====================================
-
-    const [activeAnalyticsTab, setActiveAnalyticsTab] =
-        useState("summary");
-
-    // =====================================
-    // PATIENT STATES
-    // =====================================
-
+    const [activeAnalyticsTab, setActiveAnalyticsTab] =useState("summary");
     const [patientDetails, setPatientDetails] = useState("");
     const [isLoading, setIsLoading] = useState(true);
-
     const isSigned = Boolean(patientDetails?.consent_sign_url);
-
-    // =====================================
-    // EXAMINATION STATES
-    // =====================================
-
     const [toothFinding, setToothFinding] = useState([]);
-
-    const [showUpdateToothProcedure, setShowUpdateToothProcedure] =
-        useState(false);
-
-    const [currentToothFinding, setCurrentToothFinding] =
-        useState(null);
-
-    const [showToothProcedure, setShowToothProcedure] =
-        useState(false);
-
+    const [showUpdateToothProcedure, setShowUpdateToothProcedure] = useState(false);
+    const [currentToothFinding, setCurrentToothFinding] = useState(null);
+    const [showToothProcedure, setShowToothProcedure] = useState(false);
     const [currentTooth, setCurrentTooth] = useState(null);
-
     const [conditions, setConditions] = useState([]);
     const [treatment, setTreatment] = useState([]);
     const [surfaces, setSurfaces] = useState([]);
     const [surfaceCondition, setSurfaceCondition] = useState([]);
-
-    // =====================================
-    // MEDICINE STATES
-    // =====================================
-
     const [medicines, setMedicines] = useState([]);
     const [tooth, setTooth] = useState([]);
-    const [examinationMedicine, setExaminationMedicine] =
-        useState([]);
-
+    const [examinationMedicine, setExaminationMedicine] = useState([]);
     const [showAddMedicine, setShowAddMedicine] = useState(false);
     const [selectedMedicine, setSelectedMedicine] = useState(null);
-
-    // =====================================
-    // CONDITION STATES
-    // =====================================
-
-    const [showToothCondition, setShowToothCondition] =
-        useState(false);
-
-    const [showUpdateToothCondition, setShowUpdateToothCondition] =
-        useState(false);
-
-    // =====================================
-    // YEAR FILTER
-    // =====================================
-
+    const [showToothCondition, setShowToothCondition] =  useState(false);
+    const [showUpdateToothCondition, setShowUpdateToothCondition] = useState(false);
     const [selectedYear, setSelectedYear] = useState("all");
-
-    // =====================================
-    // GET PATIENT ID FROM URL
-    // =====================================
 
     const getPatientId = () => {
         return window.location.pathname.split("/").pop();

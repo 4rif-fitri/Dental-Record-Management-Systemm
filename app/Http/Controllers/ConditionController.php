@@ -31,40 +31,36 @@ class ConditionController extends Controller
     public function createCondition(Request $request)
     {
         $validate = $request->validate([
-            'procedure_code' => ['required', 'string', 'max:100'],
-            'procedure_name' => ['required', 'string', 'max:100'],
-            'procedure_description' => ['nullable', 'string'],
-            'procedure_type' => ['required', 'string', 'max:100'],
+            'condition_name' => ['required', 'string', 'max:100'],
+            'condition_code' => ['required', 'string', 'max:100'],
             'color' => ['required', 'string', 'max:100'],
             'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
-        $procedure = Condition::create($validate);
+        $condition = Condition::create($validate);
 
         return ApiResponse::success(
             'Success',
-            $procedure
+            $condition
         )->toJsonResponse();
     }
 
     public function updateCondition(Request $request, $id)
     {
         $validate = $request->validate([
-            'procedure_code' => ['required', 'string', 'max:100'],
-            'procedure_name' => ['required', 'string', 'max:100'],
-            'procedure_description' => ['nullable', 'string'],
-            'procedure_type' => ['required', 'string', 'max:100'],
+            'condition_name' => ['required', 'string', 'max:100'],
+            'condition_code' => ['required', 'string', 'max:100'],
             'color' => ['required', 'string', 'max:100'],
             'color_code' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
-        $procedure = Condition::findOrFail($id);
+        $condition = Condition::findOrFail($id);
 
-        $procedure->update($validate);
+        $condition->update($validate);
 
         return ApiResponse::success(
             "Success",
-            $procedure
+            $condition
         )->toJsonResponse();
     }
 

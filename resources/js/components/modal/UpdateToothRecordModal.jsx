@@ -173,6 +173,8 @@ const UpdateToothRecordModal = ({
                 jsonData
             );
 
+            handleCloseModal()
+
             console.log(response.data);
 
             await Swal.fire({

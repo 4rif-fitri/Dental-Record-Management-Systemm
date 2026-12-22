@@ -7,7 +7,7 @@ import _FiveSurface from "@/components/_exam/_tooth/_main/_FiveSurface.jsx";
 import api from "@/lib/axios.js";
 import { route } from "ziggy-js";
 
-const _treatmentTab = ({
+const _conditionTab = ({
                            toothFinding = [],
                            setShowToothCondition,
                            setCurrentTooth,
@@ -16,27 +16,41 @@ const _treatmentTab = ({
     const [teeth, setTeeth] = useState([]);
     const [selectedDentition, setSelectedDentition] = useState("all");
 
-    const primaryNumbers = [
-        55, 54, 53, 52, 51,
-        61, 62, 63, 64, 65,
-    ];
+    // Separate view setting for each dentition
+    const [archView, setArchView] = useState({
+        primary: "straight",
+        permanent: "straight",
+    });
 
-    const primaryNumbersLower = [
-        85, 84, 83, 82, 81,
-        71, 72, 73, 74, 75,
-    ];
+    // ==========================================
+    // ARCH SETTINGS
+    // ==========================================
 
-    const upperPermanent = [
-        18, 17, 16, 15, 14, 13, 12, 11,
-        21, 22, 23, 24, 25, 26, 27, 28,
-    ];
+    const archSettings = {
+        primary: {
+            startAngle: -90,
+            endAngle: 90,
+            radius: 300,
+            gap: 450,
+            width: 700,
+            height: 340,
+        },
 
-    const lowerPermanent = [
-        48, 47, 46, 45, 44, 43, 42, 41,
-        31, 32, 33, 34, 35, 36, 37, 38,
-    ];
+        permanent: {
+            startAngle: -90,
+            endAngle: 90,
+            radius: 300,
+            gap: 450,
+            width: 700,
+            height: 340,
+        },
+    };
 
-    const treatmentFindings = useMemo(() => {
+    // ==========================================
+    // CONDITION FINDINGS
+    // ==========================================
+
+    const conditionFindings = useMemo(() => {
         return (toothFinding ?? []).filter(finding => {
             if (finding.type === "Condition") {
                 return finding.condition != null;
@@ -49,6 +63,10 @@ const _treatmentTab = ({
             return false;
         });
     }, [toothFinding]);
+
+    // ==========================================
+    // FETCH ALL TEETH
+    // ==========================================
 
     useEffect(() => {
         let isMounted = true;
@@ -72,6 +90,10 @@ const _treatmentTab = ({
         };
     }, []);
 
+    // ==========================================
+    // FINDING HELPERS
+    // ==========================================
+
     const getFindingToothNumber = (finding) => {
         return (
             finding.tooth?.tooth_number ??
@@ -87,11 +109,16 @@ const _treatmentTab = ({
             : finding.condition;
     };
 
-    const treatmentLabelMap = useMemo(() => {
+    // ==========================================
+    // CONDITION LABEL MAP
+    // ==========================================
+
+    const conditionLabelMap = useMemo(() => {
         const map = new Map();
 
-        const sortedFindings = [...treatmentFindings].sort(
-            (a, b) => new Date(b.created_at) - new Date(a.created_at)
+        const sortedFindings = [...conditionFindings].sort(
+            (a, b) =>
+                new Date(b.created_at) - new Date(a.created_at)
         );
 
         sortedFindings.forEach(finding => {
@@ -103,21 +130,24 @@ const _treatmentTab = ({
                 const condition = getFindingCondition(finding);
 
                 map.set(Number(toothNumber), {
-                    code:
-                        condition?.condition_code ??
-                        finding.procedure?.procedure_code ??
-                        "",
+                    code: condition?.condition_code ?? "",
                     finding_id: finding.id,
                 });
             }
         });
 
         return map;
-    }, [treatmentFindings, teeth]);
+    }, [conditionFindings, teeth]);
 
     const getToothLabel = (toothNumber) => {
-        return treatmentLabelMap.get(Number(toothNumber))?.code || "";
+        return (
+            conditionLabelMap.get(Number(toothNumber))?.code || ""
+        );
     };
+
+    // ==========================================
+    // SURFACE HELPERS
+    // ==========================================
 
     const getSurfaceId = (surface) => {
         return Number(
@@ -132,22 +162,31 @@ const _treatmentTab = ({
 
         return (
             condition?.color_code ??
-            finding.procedure?.color_code ??
             surface.surface_condition?.color_code ??
             surface.color_code ??
             "#FFFFFF"
         );
     };
 
-    const onSelect = (tooth) => {
-        console.log("Selected Tooth:", tooth);
+    // ==========================================
+    // SELECT TOOTH - OPEN CONDITION MODAL
+    // ==========================================
 
+    const onSelect = (tooth) => {
         setCurrentTooth(tooth);
         setShowToothCondition(true);
     };
 
-    const renderTooth = (tooth) => {
-        const findings = treatmentFindings.filter(
+    // ==========================================
+    // RENDER TOOTH
+    // ==========================================
+
+    const renderTooth = (
+        tooth,
+        position = null,
+        arch = "upper"
+    ) => {
+        const findings = conditionFindings.filter(
             item => Number(item.tooth_id) === Number(tooth.id)
         );
 
@@ -158,6 +197,7 @@ const _treatmentTab = ({
 
         const latestFinding = sortedFindings[0] ?? null;
 
+        // Build surface map
         const surfaceMap = new Map();
 
         sortedFindings.forEach(finding => {
@@ -170,7 +210,6 @@ const _treatmentTab = ({
                     surfaceMap.set(surfaceId, {
                         surface_id: surfaceId,
                         color_code: getSurfaceColor(finding, surface),
-                        procedure: finding.procedure,
                         condition: getFindingCondition(finding),
                         surface_condition: surface.surface_condition,
                         finding_id: finding.id,
@@ -190,31 +229,77 @@ const _treatmentTab = ({
             ? _FourSurface
             : _FiveSurface;
 
+        const isLower = arch === "lower";
+
+        // ======================================
+        // TOOTH NUMBER AND CONDITION LABEL
+        // ======================================
+
+        const toothNumberAndLabel = (
+            <>
+                <span className="flex items-center justify-center font-semibold text-black">
+                    {tooth.tooth_number}
+                </span>
+
+                <span
+                    id={`tooth-${tooth.tooth_number}`}
+                    className="flex h-7 w-full items-center justify-center border border-black bg-[#f1f0f5] text-xs font-bold text-black"
+                >
+                    {getToothLabel(tooth.tooth_number)}
+                </span>
+            </>
+        );
+
+        // ======================================
+        // WRAPPER POSITION AND ROTATION
+        // ======================================
+
+        const wrapperStyle = position
+            ? {
+                position: "absolute",
+                left: "50%",
+                top: 0,
+                transform: `
+                    translate(
+                        calc(-50% + ${position.x}px),
+                        ${position.y}px
+                    )
+                    rotate(${position.rotate}deg)
+                `,
+                transformOrigin: "center center",
+            }
+            : undefined;
+
         return (
-            <ToothComponent
+            <div
                 key={tooth.id}
-                toothNumber={tooth.tooth_number}
-                jaw={tooth.jaw}
-                currentTooth={latestFinding}
-                selectedSurfaces={selectedSurfaces}
-                findings={findings}
-                onSelect={() => onSelect(tooth)}
-            />
+                className="flex min-w-0 flex-col items-center gap-2 transition-transform duration-300"
+                style={wrapperStyle}
+            >
+                {/* UPPER NUMBER AND LABEL */}
+                {!isLower && toothNumberAndLabel}
+
+                {/* CLICKABLE TOOTH */}
+                <ToothComponent
+                    toothNumber={tooth.tooth_number}
+                    jaw={tooth.jaw}
+                    currentTooth={latestFinding}
+                    selectedSurfaces={selectedSurfaces}
+                    findings={findings}
+                    onSelect={() => onSelect(tooth)}
+                />
+
+                {/* LOWER NUMBER AND LABEL */}
+                {isLower && toothNumberAndLabel}
+            </div>
         );
     };
 
-    const renderNumber = (numbers) => {
-        return numbers.map((number, index) => (
-            <span
-                key={`${number}-${index}`}
-                className="flex items-end justify-center font-semibold text-black"
-            >
-                {number}
-            </span>
-        ));
-    };
+    // ==========================================
+    // GET QUADRANT TEETH
+    // ==========================================
 
-    const renderQuadrant = (type, quadrant) => {
+    const getQuadrantTeeth = (type, quadrant) => {
         const filtered = teeth.filter(
             tooth =>
                 tooth.tooth_type === type &&
@@ -226,232 +311,296 @@ const _treatmentTab = ({
                 Number(a.tooth_number) - Number(b.tooth_number)
         );
 
-        const ordered = [1, 4, 5, 8].includes(quadrant)
+        return [1, 4, 5, 8].includes(quadrant)
             ? [...sorted].reverse()
             : sorted;
-
-        return ordered.map(renderTooth);
     };
 
-    const renderLabels = (numbers) => {
-        return numbers.map(number => (
-            <span
-                key={number}
-                id={`tooth-${number}`}
-                className="flex h-7 items-center justify-center border border-black bg-[#f1f0f5] text-xs font-bold text-black"
-            >
-                {getToothLabel(number)}
-            </span>
+    // ==========================================
+    // RENDER QUADRANT
+    // ==========================================
+
+    const renderQuadrant = (type, quadrant, arch = null) => {
+        return getQuadrantTeeth(type, quadrant).map(tooth =>
+            renderTooth(tooth, null, arch)
+        );
+    };
+
+    // ==========================================
+    // SPACERS
+    // ==========================================
+
+    const spacers = (count, prefix) =>
+        Array.from({ length: count }, (_, index) => (
+            <span key={`${prefix}-${index}`} />
         ));
+
+    // ==========================================
+    // ARCH POSITION
+    // ==========================================
+
+    const getArchPosition = (index, totalTeeth, arch, type) => {
+        const {
+            startAngle,
+            endAngle,
+            radius,
+        } = archSettings[type];
+
+        const angle =
+            startAngle +
+            (index * (endAngle - startAngle)) /
+            (totalTeeth - 1);
+
+        const radians = (angle * Math.PI) / 180;
+
+        const x = radius * Math.sin(radians);
+        const y = radius * (1 - Math.cos(radians));
+
+        return {
+            x,
+            y: arch === "upper" ? y : -y,
+            rotate: arch === "upper" ? angle : -angle,
+        };
     };
 
-    const renderDualNumber = (upperNumbers, lowerNumbers) => {
-        return upperNumbers.map((number, index) => (
-            <span
-                key={number}
-                className="grid grid-rows-2 font-semibold text-black"
+    // ==========================================
+    // ANGLE ARCH
+    // ==========================================
+
+    const renderDentalArch = (type, arch) => {
+        const isPrimary = type === "primary";
+
+        const numbers = isPrimary
+            ? arch === "upper"
+                ? [55, 54, 53, 52, 51, 61, 62, 63, 64, 65]
+                : [85, 84, 83, 82, 81, 71, 72, 73, 74, 75]
+            : arch === "upper"
+                ? [
+                    18, 17, 16, 15, 14, 13, 12, 11,
+                    21, 22, 23, 24, 25, 26, 27, 28,
+                ]
+                : [
+                    48, 47, 46, 45, 44, 43, 42, 41,
+                    31, 32, 33, 34, 35, 36, 37, 38,
+                ];
+
+        const quadrantOrder = isPrimary
+            ? arch === "upper"
+                ? [5, 6]
+                : [8, 7]
+            : arch === "upper"
+                ? [1, 2]
+                : [4, 3];
+
+        const orderedTeeth = quadrantOrder.flatMap(quadrant =>
+            getQuadrantTeeth(type, quadrant)
+        );
+
+        const toothMap = new Map(
+            orderedTeeth.map(tooth => [
+                Number(tooth.tooth_number),
+                tooth,
+            ])
+        );
+
+        const settings = archSettings[type];
+
+        return (
+            <div
+                className="relative mx-auto"
+                style={{
+                    width: `${settings.width}px`,
+                    height: `${settings.height}px`,
+                }}
             >
-                <p className="mb-7.5 flex items-start justify-center border-t-0 border-r-0 border-l-0">
-                    {number}
-                </p>
+                {numbers.map((number, index) => {
+                    const tooth = toothMap.get(Number(number));
 
-                <p className="flex items-end justify-center">
-                    {lowerNumbers[index]}
-                </p>
-            </span>
-        ));
+                    if (!tooth) return null;
+
+                    const position = getArchPosition(
+                        index,
+                        numbers.length,
+                        arch,
+                        type
+                    );
+
+                    return renderTooth(
+                        tooth,
+                        position,
+                        arch
+                    );
+                })}
+            </div>
+        );
     };
+
+    // ==========================================
+    // STRAIGHT ARCH
+    // ==========================================
+
+    const renderStraightArch = (type, arch) => {
+        const isPrimary = type === "primary";
+
+        const quadrantOrder = isPrimary
+            ? arch === "upper"
+                ? [5, 6]
+                : [8, 7]
+            : arch === "upper"
+                ? [1, 2]
+                : [4, 3];
+
+        const orderedTeeth = quadrantOrder.flatMap(quadrant =>
+            getQuadrantTeeth(type, quadrant)
+        );
+
+        return (
+            <div
+                className="mx-auto flex w-full items-start justify-center gap-1"
+                style={{
+                    maxWidth: isPrimary ? "900px" : "1400px",
+                }}
+            >
+                {orderedTeeth.map(tooth =>
+                    renderTooth(tooth, null, arch)
+                )}
+            </div>
+        );
+    };
+
+    // ==========================================
+    // PRIMARY LAYOUT
+    // ==========================================
+
+    const renderPrimaryLayout = () => {
+        const view = archView.primary;
+
+        return (
+            <div className="flex flex-col items-center">
+                {/* UPPER PRIMARY */}
+                <div className="w-full">
+                    {view === "angle"
+                        ? renderDentalArch("primary", "upper")
+                        : renderStraightArch("primary", "upper")}
+                </div>
+
+                {/* LOWER PRIMARY */}
+                <div
+                    className="w-full"
+                    style={{
+                        marginTop:
+                            view === "angle"
+                                ? `${archSettings.primary.gap}px`
+                                : "40px",
+                    }}
+                >
+                    {view === "angle"
+                        ? renderDentalArch("primary", "lower")
+                        : renderStraightArch("primary", "lower")}
+                </div>
+            </div>
+        );
+    };
+
+    // ==========================================
+    // PERMANENT LAYOUT
+    // ==========================================
+
+    const renderPermanentLayout = () => {
+        const view = archView.permanent;
+
+        return (
+            <div className="flex flex-col items-center">
+                {/* UPPER PERMANENT */}
+                <div className="w-full">
+                    {view === "angle"
+                        ? renderDentalArch("permanent", "upper")
+                        : renderStraightArch("permanent", "upper")}
+                </div>
+
+                {/* LOWER PERMANENT */}
+                <div
+                    className="w-full"
+                    style={{
+                        marginTop:
+                            view === "angle"
+                                ? `${archSettings.permanent.gap}px`
+                                : "40px",
+                    }}
+                >
+                    {view === "angle"
+                        ? renderDentalArch("permanent", "lower")
+                        : renderStraightArch("permanent", "lower")}
+                </div>
+            </div>
+        );
+    };
+
+    // ==========================================
+    // ALL DENTITION LAYOUT
+    // ==========================================
 
     const renderAllLayout = () => (
-        <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+        <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-y-1">
 
-            {/* Primary Upper Numbers */}
-            <span></span>
-            <span></span>
-            <span></span>
+            {/* UPPER PRIMARY */}
+            <div className="col-span-16 grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+                {spacers(3, "all-upper-primary-left")}
+                {renderQuadrant("primary", 5, "upper")}
+                {renderQuadrant("primary", 6, "upper")}
+                {spacers(3, "all-upper-primary-right")}
+            </div>
 
-            {renderNumber(primaryNumbers)}
+            {/* UPPER PERMANENT */}
+            <div className="col-span-16 grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+                {renderQuadrant("permanent", 1, "upper")}
+                {renderQuadrant("permanent", 2, "upper")}
+            </div>
 
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
+            {/* LOWER PERMANENT */}
+            <div className="col-span-16 grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+                {renderQuadrant("permanent", 4, "lower")}
+                {renderQuadrant("permanent", 3, "lower")}
+            </div>
 
-            {/* Primary Upper Labels */}
-            {renderLabels(primaryNumbers)}
-
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {/* Primary Upper Teeth */}
-            {renderQuadrant("primary", 5)}
-            {renderQuadrant("primary", 6)}
-
-            {/* Permanent Upper Teeth */}
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {renderQuadrant("permanent", 1)}
-            {renderQuadrant("permanent", 2)}
-
-            {/* Permanent Upper Labels */}
-            {renderLabels(upperPermanent)}
-
-            {/* Permanent Upper and Lower Numbers */}
-            {renderDualNumber(upperPermanent, lowerPermanent)}
-
-            {/* Permanent Lower Labels */}
-            {renderLabels(lowerPermanent)}
-
-            {/* Permanent Lower Teeth */}
-            {renderQuadrant("permanent", 4)}
-            {renderQuadrant("permanent", 3)}
-
-            {/* Primary Lower Teeth */}
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {renderQuadrant("primary", 8)}
-            {renderQuadrant("primary", 7)}
-
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {/* Primary Lower Labels */}
-            {renderLabels(primaryNumbersLower)}
-
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {/* Primary Lower Numbers */}
-            {renderNumber(primaryNumbersLower)}
+            {/* LOWER PRIMARY */}
+            <div className="col-span-16 grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+                {spacers(3, "all-lower-primary-left")}
+                {renderQuadrant("primary", 8, "lower")}
+                {renderQuadrant("primary", 7, "lower")}
+                {spacers(3, "all-lower-primary-right")}
+            </div>
 
         </div>
     );
 
-    const renderPrimaryLayout = () => (
-        <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+    // ==========================================
+    // BUTTON STYLES
+    // ==========================================
 
-            {/* Upper Primary Numbers */}
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {renderNumber(primaryNumbers)}
-
-            {/* Spacer */}
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {/* Upper Primary Labels */}
-            {renderLabels(primaryNumbers)}
-
-            {/* Spacer */}
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {/* Upper Primary Teeth */}
-            {renderQuadrant("primary", 5)}
-            {renderQuadrant("primary", 6)}
-
-            {/* Lower Primary Teeth */}
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {renderQuadrant("primary", 8)}
-            {renderQuadrant("primary", 7)}
-
-            {/* Spacer */}
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {/* Lower Primary Labels */}
-            {renderLabels(primaryNumbersLower)}
-
-            {/* Spacer */}
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-            {/* Lower Primary Numbers */}
-            {renderNumber(primaryNumbersLower)}
-
-        </div>
-    );
-
-    const renderPermanentLayout = () => (
-        <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
-
-            {/* Upper Permanent Numbers */}
-            {renderNumber(upperPermanent)}
-
-            {/* Upper Permanent Labels */}
-            {renderLabels(upperPermanent)}
-
-            {/* Upper Permanent Teeth */}
-            {renderQuadrant("permanent", 1)}
-            {renderQuadrant("permanent", 2)}
-
-            {/* Lower Permanent Teeth */}
-            {renderQuadrant("permanent", 4)}
-            {renderQuadrant("permanent", 3)}
-
-            {/* Lower Permanent Labels */}
-            {renderLabels(lowerPermanent)}
-
-            {/* Upper and Lower Permanent Numbers */}
-            {renderNumber(lowerPermanent)}
-
-        </div>
-    );
-
-    const filterButtonClass = (type) =>
-        `border border-black px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none ${
+    const filterButtonClass = type =>
+        `border border-black px-4 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition ${
             selectedDentition === type
                 ? "bg-[#c5f36a]"
                 : "bg-white hover:bg-[#f1f0f5]"
         }`;
 
+    const viewButtonClass = type =>
+        `border-2 border-black px-5 py-2 text-sm font-bold text-black shadow-[2px_2px_0px_#000] transition ${
+            archView[selectedDentition] === type
+                ? "bg-[#c5f36a]"
+                : "bg-white hover:bg-[#f1f0f5]"
+        }`;
+
+    // ==========================================
+    // RETURN
+    // ==========================================
+
     return (
-        <div className="w-full">
+        <div className="w-full space-y-4">
 
             {/* DENTITION FILTER */}
-            <div className="mb-4 flex items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
 
                 <button
                     type="button"
@@ -479,14 +628,52 @@ const _treatmentTab = ({
 
             </div>
 
-            {selectedDentition === "all" && renderAllLayout()}
+            {/* STRAIGHT / ANGLE TOGGLE */}
+            {selectedDentition !== "all" && (
+                <div className="flex justify-end gap-2">
 
-            {selectedDentition === "primary" && renderPrimaryLayout()}
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setArchView(prev => ({
+                                ...prev,
+                                [selectedDentition]: "straight",
+                            }))
+                        }
+                        className={viewButtonClass("straight")}
+                    >
+                        Straight
+                    </button>
 
-            {selectedDentition === "permanent" && renderPermanentLayout()}
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setArchView(prev => ({
+                                ...prev,
+                                [selectedDentition]: "angle",
+                            }))
+                        }
+                        className={viewButtonClass("angle")}
+                    >
+                        Angle
+                    </button>
+
+                </div>
+            )}
+
+            {/* CONDITION DENTAL CHART */}
+            <div className="w-full overflow-x-auto">
+
+                {selectedDentition === "all" && renderAllLayout()}
+
+                {selectedDentition === "primary" && renderPrimaryLayout()}
+
+                {selectedDentition === "permanent" && renderPermanentLayout()}
+
+            </div>
 
         </div>
     );
 };
 
-export default _treatmentTab;
+export default _conditionTab;
